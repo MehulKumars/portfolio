@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your personal site, three looks</title>
+<style>
+:root { color-scheme: light dark; --bg: #f4f4f2; --fg: #1b1b1a; --sub: #5c5c58; --line: #cfcfca; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --fg: #ededea; --sub: #a5a59f; --line: #3a3a37; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(1rem, 3vw, 2.5rem); font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+h1 { font-size: 1.5rem; margin: 0 0 .3rem; }
+.lead { color: var(--sub); max-width: 64ch; margin: 0 0 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); gap: 2.2rem 1.5rem; }
+.view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+.view iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; }
+h2 { font-size: 1.2rem; margin: .9rem 0 .2rem; }
+p { margin: 0 0 .5rem; color: var(--sub); max-width: 52ch; }
+a { color: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Your personal site, in three looks</h1>
+<p class="lead">One page about you: your name, who you are, what you have built, what you are doing now, and how to say hello. The content is identical in all three; only the look changes. Open one full size to scroll it, and use the Look switch at the bottom to flip between them.</p>
+
+<div class="grid">
+  <section>
+    <div class="view"><iframe src="g-personal.html?look=clear" title="Light look preview" loading="lazy"></iframe></div>
+    <h2>Light</h2>
+    <p>Quiet and exact. One typeface, near-black on soft white, one green.</p>
+    <a href="g-personal.html?look=clear">Open full size</a>
+  </section>
+  <section>
+    <div class="view"><iframe src="g-personal.html?look=engineered" title="Dark look preview" loading="lazy"></iframe></div>
+    <h2>Dark</h2>
+    <p>Slate and amber, with a more technical typeface.</p>
+    <a href="g-personal.html?look=engineered">Open full size</a>
+  </section>
+  <section>
+    <div class="view"><iframe src="g-personal.html?look=studio" title="Blue look preview" loading="lazy"></iframe></div>
+    <h2>Blue</h2>
+    <p>Your name in a large serif on a field of strong blue.</p>
+    <a href="g-personal.html?look=studio">Open full size</a>
+  </section>
+</div>
+
+<script>
+const fit = () => document.querySelectorAll('.view').forEach(v => {
+  v.firstElementChild.style.transform = `scale(${v.clientWidth / 1440})`;
+});
+new ResizeObserver(fit).observe(document.body); fit();
+</script>
+</body>
+</html>

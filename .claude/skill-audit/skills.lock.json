@@ -1,0 +1,296 @@
+{
+  "schema": "skills-lock/1",
+  "audited_on": "2026-11-23",
+  "auditor": "skillaudit 1.0.0 (static scan) plus manual review of every finding at medium or above, every domain and every shell command",
+  "policy": "Frozen copies. Do not update in place. To take an upstream update: download to a scratch folder, run skillaudit on it, review, then replace the folder and regenerate this lock and the baseline.",
+  "verify_command": "python <path-to>/skillaudit.pyz .claude/skills --no-split --baseline .claude/skill-audit/baseline/report.json -o <any scratch folder>",
+  "sources": {
+    "anthropic": {
+      "repo": "anthropics/claude-plugins-official",
+      "path": "plugins/frontend-design/skills/frontend-design",
+      "commit": null,
+      "note": "copied from the local official marketplace checkout (last updated 2026-11-22); it has no git metadata, so pinned by file hash only",
+      "license": "see LICENSE.txt inside the skill"
+    },
+    "gsap": {
+      "repo": "greensock/gsap-skills",
+      "path": "skills/",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "commit_date": "2026-04-21",
+      "license": "MIT (licenses/gsap-skills.LICENSE)"
+    },
+    "web-quality": {
+      "repo": "addyosmani/web-quality-skills",
+      "path": "skills/",
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "commit_date": "2026-08-24",
+      "license": "MIT (licenses/web-quality-skills.LICENSE)"
+    },
+    "emil": {
+      "repo": "emilkowalski/skill",
+      "path": "skills/",
+      "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "commit_date": "2026-11-15",
+      "license": "MIT (licenses/emilkowalski-skill.LICENSE)"
+    }
+  },
+  "skills": {
+    "accessibility": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 20,
+        "findings": {
+          "medium": 2,
+          "low": 2,
+          "info": 1
+        }
+      },
+      "files": {
+        "references/A11Y-PATTERNS.md": "f10e238dd4dd3c4f51134c2056bc02d3dd4f8fb6ccc9145c2c1ba7aab4d58140",
+        "references/WCAG.md": "16683e025e3833d931c9d880645d98a448827f97e10189b6c8f12c832e7a2361",
+        "SKILL.md": "267fb2a0707d6142f2871f22688203a42ba21291a2aa200fb740936e41362b5d"
+      }
+    },
+    "animate": {
+      "source": "emil",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "RECIPES.md": "129cddcba35dedacd307ef2de7f2c71e6d23efd9c1756dde44168241207581f9",
+        "SKILL.md": "4ce49ea635ec175b45552bae070ea07b2d6aa5367047994250c1c095b71c8585"
+      }
+    },
+    "animation-performance": {
+      "source": "emil",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "6481e7a611b54c0d1d229ac3ac516c05648e63aa79de88c0a1bdc5ae2666ab80"
+      }
+    },
+    "best-practices": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 18,
+        "findings": {
+          "medium": 2,
+          "low": 1
+        }
+      },
+      "files": {
+        "references/SECURITY.md": "af021e5db37e921c79b8807d63e1cfc02dcf63614d2806cfba04ba44a1366178",
+        "SKILL.md": "9d1f10a08cd7a94176ce160ec860dbd3ecfadad75d46546001883f1f907c5c3e"
+      }
+    },
+    "choreograph": {
+      "source": "emil",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 5,
+        "findings": {
+          "medium": 1
+        }
+      },
+      "files": {
+        "RECIPES.md": "c256ff760f42d905b19f97becd2c0caaf40a95b41b49770c973281374c9600cf",
+        "SKILL.md": "0a6802bb2fd5a3993842d48332b8ab56ae5bab369ffa8700f85f6fcff56b8478"
+      }
+    },
+    "core-web-vitals": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 13,
+        "findings": {
+          "medium": 3,
+          "low": 2
+        }
+      },
+      "files": {
+        "references/CLS.md": "c4fa0cd6311720b413018471a6ac9240e87db52af3b6e306ffb6684491f15898",
+        "references/INP.md": "7d40cf6053e9bb8a8a77e02da7c6b25aa8e6c1c092b48d8f9c8f30e9b25cf3a7",
+        "references/LCP.md": "522054d44b7a55409cbde511e8d365f7fa52399dd1e72b8d6b44a92ecddca81f",
+        "SKILL.md": "731aa78c0347e8b3e191b75962175bee058ce73817278e610ac0fe546e685914"
+      }
+    },
+    "emil-design-eng": {
+      "source": "emil",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {
+          "info": 1
+        }
+      },
+      "files": {
+        "SKILL.md": "cdbfe467e6c9a4940c3a19e795cecf1ba659378d7412e06c245c6ae49da47da6"
+      }
+    },
+    "frontend-design": {
+      "source": "anthropic",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "SKILL.md": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+      }
+    },
+    "gsap-core": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "3887b47e050ab5afbe2a9a820f23d39fa02ab785e06a343be44c6f91d84d12b3"
+      }
+    },
+    "gsap-performance": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "cb5408d6fba707aabcbfe3320317a14c1f8fca6070074e5261047930f50d441e"
+      }
+    },
+    "gsap-plugins": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "LOW",
+        "risk_score": 2,
+        "findings": {
+          "low": 1,
+          "info": 1
+        }
+      },
+      "files": {
+        "SKILL.md": "5838b856c74c07fbc9fa99b6dfd1eee34ea554c3e530c30e0d58014b707d70a4"
+      }
+    },
+    "gsap-scrolltrigger": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "9351b6666a4749c0740406ea363aaccb99a087ff45cc5e8b99a0f367facf3ef4"
+      }
+    },
+    "gsap-timeline": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "1a8b0f39cc4be3ed3d834b89672e4ae2f151b901dc3450bebf10bbc45379fe02"
+      }
+    },
+    "gsap-utils": {
+      "source": "gsap",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "1927bcc4ea95b38203404ad5ea1d060b15c4a886c65ae53e885ff1793aabe0ba"
+      }
+    },
+    "mobile-native": {
+      "source": "emil",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "705e267bc47ea61e4c6f94d121efeebdb994055f482673b8a72f4a0dd62f1968"
+      }
+    },
+    "performance": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 13,
+        "findings": {
+          "medium": 1,
+          "low": 2
+        }
+      },
+      "files": {
+        "references/MEASUREMENT.md": "128f6f20c6c8fb55fcccd8b259cf680811022cf262dc55b03e9d623bcb555a99",
+        "references/RUM.md": "a2bdf660ecb23098afbadfb83254d39cef10c0da82938225f61271bad3f81b19",
+        "SKILL.md": "b0c220185d88c61f7770eb127d8facf86c86d2dd1fd82b86e15a4965a0137265"
+      }
+    },
+    "review-animations": {
+      "source": "emil",
+      "audit": {
+        "verdict": "CLEAN",
+        "risk_score": 0,
+        "findings": {}
+      },
+      "files": {
+        "SKILL.md": "9ceb5072ce5d5e51b07efa60817c66d06fc6492b7900b44dff5ff0f8f7bcf188",
+        "STANDARDS.md": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+      }
+    },
+    "seo": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 17,
+        "findings": {
+          "medium": 3
+        }
+      },
+      "files": {
+        "references/STRUCTURED-DATA.md": "3e03876f41d223c89dfdbc0a0fe3668454e5d8819aad5379f4541fbf0bd67e17",
+        "SKILL.md": "57cd16566c2c706186b643644dec2884da89c42f296843364c65a40a4d566ae6"
+      }
+    },
+    "web-quality-audit": {
+      "source": "web-quality",
+      "audit": {
+        "verdict": "MEDIUM",
+        "risk_score": 10,
+        "findings": {
+          "medium": 6,
+          "info": 1
+        }
+      },
+      "files": {
+        "scripts/analyze.sh": "b1b28663af412f746baf5008618e3ae798e322b10ff5ab7ae1830826a6d8e4e2",
+        "SKILL.md": "1903cfb4dcba987d50dc7a51f6c19ec43830ff924c2c8f78979d8775fbe20f91"
+      }
+    }
+  },
+  "rejected": {
+    "impeccable": {
+      "repo": "pbakaus/impeccable",
+      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c",
+      "verdict": "CRITICAL",
+      "risk_score": 95,
+      "reason": "Launcher downloads and executes a native engine binary that is outside the scanned files, can install an edit hook, and ships minified bundles. Report in rejected/impeccable/."
+    }
+  }
+}

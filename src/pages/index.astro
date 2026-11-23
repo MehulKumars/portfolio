@@ -1,0 +1,195 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import { site, links, bio, craft, projects, now } from '../data/site';
+
+// Every image in src/assets is available by file name.
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/*.{png,jpg,jpeg,webp,avif}', { eager: true });
+const image = (file: string) => {
+  const hit = images[`../assets/${file}`];
+  if (!hit) throw new Error(`Missing image: src/assets/${file}`);
+  return hit.default;
+};
+// Drop a file named portrait.jpg (or .png, .webp, .avif) into src/assets and it appears in the hero.
+const portrait = Object.entries(images).find(([path]) => /\/portrait\.[a-z]+$/i.test(path))?.[1].default;
+
+const name = `${site.first} ${site.last}`;
+const letters = (word: string) => [...word].map((c) => (c === ' ' ? ' ' : c));
+const widths = (meta: ImageMetadata) => [...[640, 960, 1280].filter((w) => w < meta.width), meta.width];
+const long = [...bio.mid, ...bio.more];
+const shown = links.filter((l) => l.href);
+const hasEmail = shown.some((l) => l.href.startsWith('mailto:'));
+const menu = [
+  { label: 'About', href: '#about' },
+  { label: 'Projects', href: '#built' },
+  { label: 'Now', href: '#now' },
+];
+---
+
+<Base>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="bar" id="bar" inert>
+    <a class="display" href="#top">{name}</a>
+    <nav aria-label="Sections">
+      {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+      <a class="say" href="#hello">Say hello</a>
+    </nav>
+  </header>
+
+  <main class="over">
+    <section class="hero" id="top">
+      <div class="top">
+        <a class="mark" href="#top" aria-label={name}>{site.initials}</a>
+        <nav aria-label="Main">
+          {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+          <a class="say" href="#hello">Say hello</a>
+        </nav>
+      </div>
+
+      <div class="who">
+        <h1 class="name" aria-label={name}>
+          {
+            [site.first, site.last].map((word, w) => (
+              <span class="l" aria-hidden="true">
+                {letters(word).map((c, i) => (
+                  <span class="c" style={`--i:${w * site.first.length + i}`}>{c}</span>
+                ))}
+              </span>
+            ))
+          }
+        </h1>
+        <p class="role"><b>{site.role}.</b> {site.tagline}</p>
+        <figure class="photo">
+          <div class="frame">
+            {
+              portrait ? (
+                <Picture
+                  src={portrait}
+                  alt={`Portrait of ${name}`}
+                  formats={['avif', 'webp']}
+                  widths={[320, 480, 672].filter((w) => w <= portrait.width)}
+                  sizes="(min-width: 820px) 23vw, 52vw"
+                  loading="eager"
+                />
+              ) : (
+                <span class="display" aria-hidden="true">{site.initials}</span>
+              )
+            }
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="sheet" id="sheet">
+      <section class="band about" id="about">
+        <h2 data-reveal="rise"><span class="l"><span class="w">About me</span></span></h2>
+        <div>
+          <div class="pick">
+            <p class="ask" id="ask">How much time do you have?</p>
+            <div class="dial" role="radiogroup" aria-labelledby="ask">
+              <span class="thumb" aria-hidden="true"></span>
+              <button role="radio" aria-checked="true" data-len="short">10 seconds</button>
+              <button role="radio" aria-checked="false" data-len="mid" tabindex="-1">1 minute</button>
+              {
+                bio.more.length > 0 && (
+                  <button role="radio" aria-checked="false" data-len="long" tabindex="-1">The long version</button>
+                )
+              }
+            </div>
+          </div>
+          <div class="bio" aria-live="polite">
+            <div class="short" data-len="short"><p>{bio.short}</p></div>
+            <div class="mid" data-len="mid" hidden>{bio.mid.map((p) => <p>{p}</p>)}</div>
+            {bio.more.length > 0 && <div class="long" data-len="long" hidden>{long.map((p) => <p>{p}</p>)}</div>}
+          </div>
+        </div>
+      </section>
+
+      <section class="band craft" id="craft">
+        <h2 data-reveal="rise"><span class="l"><span class="w">What I work on</span></span></h2>
+        <dl>
+          {
+            craft.map((item, i) => (
+              <div data-reveal="rule" style={`--i:${i % 2}`}>
+                <dt>{item.name}</dt>
+                <dd>{item.line}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="band built" id="built">
+        <h2 data-reveal="rise"><span class="l"><span class="w">Things I've built</span></span></h2>
+        <ul>
+          {
+            projects.map((p) => {
+              const meta = image(p.image);
+              return (
+                <li>
+                  <div class="head">
+                    <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
+                    <p>{p.summary}</p>
+                  </div>
+                  <div data-reveal="wipe">
+                  <figure class:list={['shot', p.shape]}>
+                    <Picture
+                      src={meta}
+                      alt={p.alt}
+                      formats={['avif', 'webp']}
+                      widths={widths(meta)}
+                      sizes={p.shape === 'strip' ? `${meta.width}px` : '(min-width: 820px) 84vw, 190vw'}
+                      loading="lazy"
+                    />
+                  </figure>
+                  </div>
+                </li>
+              );
+            })
+          }
+          <li class="open">More on the way.</li>
+        </ul>
+      </section>
+
+      <section class="band now" id="now">
+        <div>
+          <h2 data-reveal="rise"><span class="l"><span class="w">Now</span></span></h2>
+          <time datetime={now.datetime}>{now.label}</time>
+        </div>
+        <ul>
+          {now.items.map((item, i) => <li data-reveal="step" style={`--i:${i}`}>{item}</li>)}
+        </ul>
+      </section>
+    </div>
+  </main>
+
+    <footer class="hello" id="contact">
+      <div>
+        <h2 class="name" aria-label="Say hello.">
+          <span class="l" aria-hidden="true">
+            {letters('Say hello.').map((c, i) => <span class="c" style={`--i:${i}`}>{c}</span>)}
+          </span>
+        </h2>
+        {
+          shown.length > 0 && (
+            <>
+              <p>{hasEmail ? 'The best way to reach me is email.' : 'You can find me here.'}</p>
+              <p class="links">
+                {shown.map((l) => (
+                  <a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>
+                ))}
+              </p>
+            </>
+          )
+        }
+      </div>
+      <small><span>{name}</span><span>{site.role}</span></small>
+    </footer>
+    <span id="hello" aria-hidden="true"></span>
+</Base>
+
+<script>
+  import '../scripts/site';
+</script>
