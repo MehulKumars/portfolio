@@ -1,0 +1,42 @@
+---
+// A replay of real skillaudit output, as text: lighter than a screenshot and sharp at any size.
+// The words come from `demo` in src/data/site.ts.
+import { demo } from '../data/site';
+
+const after = 3; // lines before the findings: the banner, the verdict, the advice
+---
+
+<figure class="term" data-term>
+  <div class="term-bar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>{demo.window}</span>
+    <button class="again" type="button">Replay</button>
+  </div>
+  <div class="screen" role="img" aria-label={demo.alt}>
+    <span class="ln">
+      <span class="ps">{demo.prompt}</span>
+      <span class="typed" style={`--chars:${demo.command.length}`}>{demo.command}</span>
+    </span>
+    <span class="ln out" style="--n:0">{demo.banner}</span>
+    <span class="ln out space" style="--n:1">
+      <b>{demo.unit}</b>
+      <mark data-sev={demo.verdict}>{demo.verdict}</mark>
+      {demo.counts.map((part) => <span>{part}</span>)}
+    </span>
+    <span class="ln out inset" style="--n:2">{demo.advice}</span>
+    {
+      demo.findings.map(([severity, text, where, rule], i) => (
+        <span class="ln out inset" style={`--n:${after + i}`}>
+          <mark data-sev={severity}>{severity}</mark>
+          <span>{text}</span>
+          <span class="dim">{where}</span>
+          <span class="dim">[{rule}]</span>
+        </span>
+      ))
+    }
+    <span class="ln out space" style={`--n:${after + demo.findings.length}`}>
+      <span class="ps">{demo.prompt}</span>
+      <span class="caret"></span>
+    </span>
+  </div>
+</figure>

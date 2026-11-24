@@ -1,6 +1,6 @@
 # Mehul Kumar: personal site
 
-A one-page personal site built with [Astro](https://astro.build). It ships as plain HTML, CSS and a few lines of script: no framework runs in the browser and both typefaces are served from the site itself.
+A one-page personal site built with [Astro](https://astro.build). It ships as plain HTML, CSS and a small script: no framework runs in the browser, and the typeface and icons are served from the site itself.
 
 ## Run it
 
@@ -9,27 +9,35 @@ npm install        # once
 npm run dev        # work on it, with live reload, at http://localhost:4321
 npm run build      # produce the finished site in dist/
 npm run preview    # serve dist/ locally to check the real build
+npm run sync       # refresh the GitHub activity chart (needs the GitHub CLI, signed in)
 ```
 
 Needs Node 22.23.4 or newer.
 
 ## Change what it says
 
-Everything the site says is in `src/data/site.ts`: your name and role, the bio at each length, the "What I work on" list, the projects, the "Now" list and the contact links.
+Everything the site says is in `src/data/site.ts`: the headline and intro, the About text, the Now list, experience, education, the stack, the projects and the contact links. Text written as `[words](https://address)` becomes a link.
 
-- **Contact links:** fill in `links`. A link with an empty `href` is not shown.
-- **The long bio:** add paragraphs to `bio.more` and a third option, "The long version", appears in the About section.
-- **Your photo:** put a file named `portrait.jpg` (or `.png`, `.webp`, `.avif`) in `src/assets/`. It replaces the "MK" monogram in the hero. A portrait shape (4:5) fits best.
-- **A new project:** put its screenshot in `src/assets/` and add an entry to `projects`. Use `shape: 'window'` for a normal screenshot and `shape: 'strip'` for a very wide, short one. Add `href` to make the project name a link.
+- **Experience:** each entry has `org`, `role`, `period` and `detail`. `period` is free text, for example `Sep 2025 – Present`. `detail` is what opens when a visitor clicks the row.
+- **Contact links:** fill in `links`. An empty one is not shown. Adding `email` also adds "Email me", a copy button and a search action.
+- **Your photo:** `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`). Replace the file to change it. Without one, your initials show.
+- **A new project:** put its screenshot in `src/assets/` and add an entry to `tools` or `games`. `fit` controls how the screenshot sits in its frame: `cover` fills it, `zoom` shows the top-left of a large screenshot, `phone` is for a tall phone screenshot.
+- **The terminal on the skillaudit card:** it replays the lines in `demo`, as text. Change the lines there to show a different run.
+- **The stack:** add a name to `stack`. If it needs an icon that is not wired up yet, import it from `simple-icons` in `src/components/icons.ts` and list it there.
+
+## The activity chart
+
+The chart reads `src/data/github.json`, a snapshot of your contribution counts per day. `npm run sync` rewrites that file from your GitHub account. The counts are the same ones GitHub shows you when signed in, so they include work in private repositories (numbers only, nothing about what the work was). The site does not contact GitHub when someone visits.
 
 ## Change how it looks
 
-Colours, typefaces and spacing are the variables at the top of `src/styles/global.css`. The dark-mode colours are in the block right below them and follow the visitor's system setting.
+Colours, the typeface and the easing curve are the variables at the top of `src/styles/global.css`. Each colour is written once as `light-dark(light value, dark value)`. Visitors get the theme their system asks for, and the button in the bar switches it and remembers the choice.
 
 ## Before publishing
 
-1. Add your email and LinkedIn in `src/data/site.ts`, and check the GitHub address there.
+1. Fill in the experience dates and add an email address if you want one shown, in `src/data/site.ts`.
 2. Set `site` in `astro.config.mjs` to your real address. That switches on the canonical link and the `og:url` tag.
+3. If the site will live in a subfolder instead of at the root of a domain, also set `base` there.
 
 ## Deploy
 
@@ -38,12 +46,17 @@ Colours, typefaces and spacing are the variables at the top of `src/styles/globa
 ## Where things are
 
 ```
-src/data/site.ts       the words
-src/pages/index.astro  the page
-src/layouts/Base.astro the <head>: fonts, meta tags
-src/styles/global.css  all styling and motion
-src/scripts/site.ts    the small behaviours (reveals, the bar, the About control)
-src/assets/            images, optimised at build time
-public/                files copied as they are (favicon, robots.txt)
-designs/               earlier design prototypes, not part of the site
+src/data/site.ts          the words
+src/data/github.json      the activity chart's numbers (written by npm run sync)
+src/pages/index.astro     the page
+src/pages/icons.svg.ts    builds /icons.svg, the technology icons
+src/components/           icons (the list, the drawing, the in-page sprite) and the terminal replay
+src/layouts/Base.astro    the <head>: font, theme, meta tags
+src/styles/global.css     all styling and motion
+src/scripts/site.ts       the behaviours: theme, clock, tabs, search, chart tooltip, card tilt
+src/scripts/cells.ts      the background field of squares (pointer light, click ring, sparks)
+src/assets/               images, optimised at build time
+public/                   files copied as they are (favicon, robots.txt)
+scripts/sync-github.mjs   the activity chart refresh
+designs/                  earlier design prototypes, not part of the site
 ```

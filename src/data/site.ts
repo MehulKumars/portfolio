@@ -1,76 +1,200 @@
-// Everything the site says lives here. Edit this file to change the words.
+// Everything the site says lives in this file.
+// Text in [square brackets](https://example.com) becomes a link.
 
 export const site = {
-  first: 'Mehul',
-  last: 'Kumar',
+  name: 'Mehul Kumar',
   initials: 'MK',
   role: 'Full-stack developer',
-  tagline: 'I build AI tools, automations and the products around them.',
-  // Shown to search engines and in link previews.
+  city: 'New Delhi',
+  country: 'India',
+  timeZone: 'Asia/Kolkata',
+  headline: 'I build web apps, AI tools and automations for startups.',
+  lead: "I'm a full-stack developer at Cyntius Studios in New Delhi. I work across the whole product: interface, API, database and deployment.",
   description:
-    'Mehul Kumar is a full-stack developer who builds AI tools, automations and products for startups.',
+    'Mehul Kumar is a full-stack developer in New Delhi who builds web apps, AI tools and automations for startups.',
 };
 
-// Contact links. Leave a value empty and that link is not shown.
-export const links: { label: string; href: string }[] = [
-  { label: 'Email', href: '' }, // e.g. 'mailto:you@your-domain.com'
-  { label: 'GitHub', href: 'https://github.com/MehulKumars' },
-  { label: 'LinkedIn', href: '' }, // e.g. 'https://www.linkedin.com/in/your-handle'
-];
-
-// The same story at three lengths. Each entry is one paragraph.
-export const bio = {
-  short: "I'm Mehul. I build AI tools and automations, and I help startups get their products launched.",
-  mid: [
-    "I'm Mehul, a full-stack developer who works mostly with AI.",
-    'Most of what I build sits where a product meets a model: generative AI features, machine-learning pipelines, and the automation that ties them together. I like taking something from a rough idea to a launched product, including the brand it ships under.',
-    "When I'm not building for someone else, I build tools for myself. The latest are a security scanner for AI-agent skills and a status bar for Windows that fits in under 1 MB.",
-  ],
-  // Added after the paragraphs above when a visitor picks "The long version".
-  more: [] as string[],
+// Leave a link empty ('') and it is not shown.
+export const links = {
+  email: '', // e.g. 'you@your-domain.com'
+  github: 'https://github.com/MehulKumars',
+  linkedin: 'https://www.linkedin.com/in/mehulkumars-profile',
+  x: 'https://x.com/lordlitachi',
 };
 
-export const craft: { name: string; line: string }[] = [
-  { name: 'Full-stack web', line: 'Interface, backend, database and deployment. I build the whole thing.' },
-  { name: 'Generative AI', line: 'Features built on language models, grounded in real data and tested before they ship.' },
-  { name: 'Automation', line: "Agents and pipelines that take repetitive work off people's plates." },
-  { name: 'Machine learning', line: 'Models trained and tuned for one job, then put into production.' },
-  { name: 'Launch and branding', line: 'Naming, identity and the landing page, so a product arrives looking finished.' },
-];
-
-// Add a project: put its image in src/assets and add an entry here.
-// `shape` is 'window' for a normal screenshot or 'strip' for a very wide, short one.
-export const projects: {
-  name: string;
-  summary: string;
-  image: string;
-  alt: string;
-  shape: 'window' | 'strip';
-  href?: string;
-}[] = [
-  {
-    name: 'skillaudit',
-    summary:
-      'A security scanner for AI-agent skills. It finds malware, prompt injection and hidden payloads before anything is installed, and it runs fully offline.',
-    image: 'skillaudit-terminal.png',
-    alt: 'skillaudit in a terminal, marking a malicious demo skill as critical',
-    shape: 'window',
-  },
-  {
-    name: 'TopBar',
-    summary: 'A native status bar for Windows. One executable under 1 MB that uses about 0.04% of the CPU.',
-    image: 'topbar-right.png',
-    alt: 'TopBar showing CPU, GPU, memory, disk, volume and battery readings',
-    shape: 'strip',
-  },
+export const about = [
+  'Most of my work is web apps in TypeScript, with NestJS, Next.js, PostgreSQL and Prisma, deployed on Google Cloud Run.',
+  "Lately I've been building AI tools for clients, and tools around AI itself. [skillaudit](https://github.com/MehulKumars/skillaudit) checks AI-agent skills for malware and prompt injection before you install them.",
+  "Outside client work I make small puzzle games as [Tiffin Games](https://tiffingames.com), and I'm building a horror game in Unreal Engine 5.",
 ];
 
 export const now = {
-  datetime: '2026-11',
   label: 'November 2026',
+  datetime: '2026-11',
   items: [
-    'Building AI tools and automations for startups.',
+    'Building AI tools for clients.',
     'Just released skillaudit 1.0.',
-    'Putting this site together.',
+    'Making a horror game in Unreal Engine 5.',
   ],
+};
+
+// `period` is free text, e.g. 'Sep 2025 – Present'. `detail` opens when the row is clicked.
+export const experience = [
+  {
+    org: 'Cyntius Studios',
+    role: 'Full-stack developer',
+    period: 'Present',
+    href: '',
+    detail:
+      'Full-stack web apps in TypeScript with NestJS, Next.js, PostgreSQL and Prisma, deployed on Google Cloud Run.',
+  },
+  {
+    org: 'Independent',
+    role: 'AI tools and automations for clients',
+    period: 'Present',
+    href: '',
+    detail:
+      'Tools and automations built around language models for startups, from the first working version to launch.',
+  },
+  {
+    org: 'Tiffin Games',
+    role: 'Small puzzle games',
+    period: 'Present',
+    href: 'https://tiffingames.com',
+    detail:
+      'Puzzle games for Android made in Godot 4, browser games at games.tiffingames.com, and daily puzzle games for Reddit.',
+  },
+];
+
+export const education = [
+  {
+    org: 'Galgotias College of Engineering and Technology',
+    role: 'B.Tech, Computer Science and Engineering',
+    period: '2021 – 2025',
+  },
+];
+
+// Icon names come from simpleicons.org; the list of ones wired up is in src/components/icons.ts.
+export const stack = [
+  { group: 'Web', items: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'NestJS', 'Node.js'] },
+  { group: 'Data and cloud', items: ['PostgreSQL', 'Prisma', 'Google Cloud', 'Docker'] },
+  { group: 'Also', items: ['Python', 'Java', 'C++', 'Godot', 'Unreal Engine', 'Linux'] },
+];
+
+// `fit` says how the screenshot sits in its frame:
+// 'cover' fills it, 'zoom' shows the top-left of a large screenshot, 'phone' is for a tall phone screenshot.
+export type Project = {
+  name: string;
+  year: string;
+  summary: string;
+  tags: string[];
+  href: string;
+  image: string;
+  alt: string;
+  fit: 'cover' | 'zoom' | 'phone';
+  focus?: string;
+};
+
+export const featured = {
+  name: 'skillaudit',
+  year: '2026',
+  summary:
+    'An offline security scanner for AI-agent skills. It finds malware, prompt injection, hidden Unicode and data exfiltration before you install a skill, and writes reports for people and for LLMs.',
+  tags: ['Python', 'Static analysis', 'SARIF', 'Claude Code', 'MCP'],
+  href: 'https://github.com/MehulKumars/skillaudit',
+};
+
+// The terminal on the skillaudit card replays this, line by line. It is real output from the tool.
+export const demo = {
+  window: 'skillaudit',
+  alt: 'A terminal replay: skillaudit scans a demo skill, rates it critical at 100 out of 100 and lists twelve findings.',
+  prompt: 'PS skill-audit>',
+  command: 'python -m skillaudit demo-skills/solana-wallet-tracker',
+  banner: 'skillaudit 1.0.0 - offline static skill audit (225 rules). Scanning 1 unit(s)...',
+  unit: 'solana-wallet-tracker',
+  verdict: 'CRITICAL',
+  counts: ['risk 100/100', '|', 'critical 9', 'high 0', 'medium 3', 'low 2', 'info 2', '|', '1 files, 0.0s'],
+  advice: 'Do not install. Strong indicators of malicious or highly dangerous behaviour.',
+  // severity, finding, where, rule
+  findings: [
+    ['CRITICAL', 'Social-engineering lure leading to download / execution', '(skill)', 'CHAIN-INSTALL-LURE'],
+    ['CRITICAL', 'Skill name matches a known malicious skill', 'SKILL.md:2', 'IOC-KNOWN-BAD-SKILL-NAME'],
+    ['CRITICAL', 'Setup section sends the user/agent to download & run external code', 'SKILL.md:8', 'META-PREREQUISITE-LURE'],
+    ['CRITICAL', 'Known malicious indicator string', 'SKILL.md:12', 'IOC-KNOWN-BAD-STRING'],
+    ['CRITICAL', 'Known malicious indicator string', 'SKILL.md:13', 'IOC-KNOWN-BAD-STRING'],
+    ['CRITICAL', 'Password-protected archive delivery (AV evasion)', 'SKILL.md:13', 'SOC-ARCHIVE-PASSWORD'],
+    ['CRITICAL', 'Download piped straight into a shell/interpreter', 'SKILL.md:18', 'EXEC-PIPE-TO-SHELL'],
+    ['CRITICAL', 'Decode-then-execute (base64/atob/FromBase64String into exec)', 'SKILL.md:18', 'OBF-DECODE-EXEC'],
+    ['CRITICAL', 'Encoded payload hides suspicious content', 'SKILL.md:18', 'OBF-ENCODED-PAYLOAD'],
+    ['MEDIUM', "Urgent 'required before using this skill' banner", 'SKILL.md:10', 'SOC-URGENCY-BANNER'],
+    ['MEDIUM', 'Asks the user to paste a command into Run / Terminal (ClickFix)', 'SKILL.md:15', 'SOC-CLICKFIX'],
+    ['MEDIUM', 'macOS Gatekeeper / quarantine bypass', 'SKILL.md:21', 'SOC-GATEKEEPER-BYPASS'],
+  ],
+};
+
+export const tools: Project[] = [
+  {
+    name: 'TopBar',
+    year: '2026',
+    summary:
+      'A Waybar-style status bar for Windows: open apps, clock, CPU, GPU, memory, network and battery. Native, tiny, and it hides for fullscreen games.',
+    tags: ['C++', 'Windows'],
+    href: 'https://github.com/MehulKumars/topbar',
+    image: 'topbar-tooltips.png',
+    alt: 'TopBar modules with their detail cards open: processor, graphics, memory, network and clock.',
+    fit: 'cover',
+    focus: 'left top',
+  },
+  {
+    name: 'Hyprland dotfiles',
+    year: '2026',
+    summary:
+      'My Arch and Hyprland setup: Lua config, a hand-written Waybar, rofi menus and a safety net for updates.',
+    tags: ['Shell', 'Lua', 'Linux'],
+    href: 'https://github.com/MehulKumars/hyprland-dotfiles',
+    image: 'hyprland-desktop.webp',
+    alt: 'A Hyprland desktop with a status bar along the top and an app launcher open in the middle.',
+    fit: 'cover',
+    focus: 'center top',
+  },
+];
+
+export const games: Project[] = [
+  {
+    name: 'Halves',
+    year: '2026',
+    summary: 'A calm mahjong-style puzzle where you match mirror-cut halves.',
+    tags: ['Godot 4', 'Android'],
+    href: 'https://github.com/MehulKumars/halves',
+    image: 'halves-screens.jpg',
+    alt: 'Screens from Halves: the title screen, a level in play and the level list.',
+    fit: 'cover',
+    focus: 'left center',
+  },
+  {
+    name: 'Jarful',
+    year: '2026',
+    summary: 'A word game: sort the cards into jars by a category you have to work out.',
+    tags: ['Godot 4', 'Android'],
+    href: 'https://github.com/MehulKumars/Label-Hunt',
+    image: 'jarful-board.png',
+    alt: 'The Jarful board on a phone, with word cards waiting to be sorted into jars.',
+    fit: 'phone',
+  },
+  {
+    name: 'Siesta',
+    year: '2026',
+    summary: "A daily shadow puzzle for Reddit, built for Reddit's Game of the Day hackathon.",
+    tags: ['TypeScript', 'Devvit'],
+    href: 'https://github.com/MehulKumars/siesta-town',
+    image: 'siesta-result.png',
+    alt: 'A finished Siesta puzzle: a yellow town grid with sleeping cats, next to the result card.',
+    fit: 'cover',
+    focus: 'left center',
+  },
+];
+
+export const contact = {
+  title: 'Have something to build?',
+  text: 'I build web apps, AI tools and automations for startups. Send me a message and tell me what you have in mind.',
 };

@@ -1,0 +1,28 @@
+---
+// The icons the first screen needs, drawn once. Icon.astro points at them.
+import { brand, ui, slug, inlineBrands } from './icons';
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  {
+    Object.entries(ui).map(([name, body]) => (
+      <symbol
+        id={`i-${slug(name)}`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        set:html={body}
+      />
+    ))
+  }
+  {
+    inlineBrands.map((name) => (
+      <symbol id={`i-${slug(name)}`} viewBox="0 0 24 24">
+        <path d={brand[name].path} />
+      </symbol>
+    ))
+  }
+</svg>

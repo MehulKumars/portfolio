@@ -2,7 +2,13 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
-import { site, links, bio, craft, projects, now } from '../data/site';
+import Icon from '../components/Icon.astro';
+import Sprite from '../components/Sprite.astro';
+import Terminal from '../components/Terminal.astro';
+import { brandColour } from '../components/icons';
+import { site, links, about, now, experience, education, stack, featured, tools, games, contact } from '../data/site';
+import type { Project } from '../data/site';
+import activity from '../data/github.json';
 
 // Every image in src/assets is available by file name.
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/*.{png,jpg,jpeg,webp,avif}', { eager: true });
@@ -11,183 +17,424 @@ const image = (file: string) => {
   if (!hit) throw new Error(`Missing image: src/assets/${file}`);
   return hit.default;
 };
-// Drop a file named portrait.jpg (or .png, .webp, .avif) into src/assets and it appears in the hero.
+// A file named portrait.jpg (or .png, .webp, .avif) in src/assets is the photo. Without one, the initials show.
 const portrait = Object.entries(images).find(([path]) => /\/portrait\.[a-z]+$/i.test(path))?.[1].default;
 
-const name = `${site.first} ${site.last}`;
-const letters = (word: string) => [...word].map((c) => (c === ' ' ? ' ' : c));
-const widths = (meta: ImageMetadata) => [...[640, 960, 1280].filter((w) => w < meta.width), meta.width];
-const long = [...bio.mid, ...bio.more];
-const shown = links.filter((l) => l.href);
-const hasEmail = shown.some((l) => l.href.startsWith('mailto:'));
+// "[text](address)" in the data becomes a link.
+const rich = (text: string) =>
+  text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    return link ? { text: link[1], href: link[2] } : { text: part, href: '' };
+  });
+
+// Never ask for an image wider than the original.
+const widths = (meta: ImageMetadata, wanted: number[]) => {
+  const fits = wanted.filter((w) => w <= meta.width);
+  return fits.length === wanted.length ? fits : [...fits, meta.width];
+};
+const shot = {
+  zoom: { widths: [960, 1440, 1920], sizes: '(min-width: 920px) 1200px, 190vw' },
+  wide: { widths: [640, 960, 1280], sizes: '(min-width: 760px) 540px, 100vw' },
+  small: { widths: [480, 720, 960], sizes: '(min-width: 760px) 350px, 100vw' },
+  phone: { widths: [240, 360, 480], sizes: '(min-width: 760px) 160px, 44vw' },
+};
+// Screenshots keep a sharp fallback file; photos keep a small one.
+const fallback = (meta: ImageMetadata) => (meta.format === 'png' ? 'png' : 'jpg');
+const frame = (p: Project, size: 'wide' | 'small') => (p.fit === 'zoom' ? shot.zoom : p.fit === 'phone' ? shot.phone : shot[size]);
+
+// GitHub activity: the last 24 weeks, a column per week, Sunday at the top.
+const WEEKS = 24;
+const DAY = 864e5;
+const first = Date.parse(`${activity.from}T00:00:00Z`);
+const days = activity.counts.map((count: number, i: number) => ({ count, date: new Date(first + i * DAY) }));
+const allWeeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, w) => days.slice(w * 7, w * 7 + 7));
+const weeks = allWeeks.slice(-WEEKS);
+const total = weeks.flat().reduce((sum, d) => sum + d.count, 0);
+const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 11 ? 3 : 4);
+const monthLabel = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
+const months = weeks
+  .map((week, i) => ({ i, name: monthLabel(week[0].date), month: week[0].date.getUTCMonth() }))
+  .filter((m, i, list) => i > 0 && m.month !== list[i - 1].month);
+const synced = new Date(`${activity.synced}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+const handle = (url: string) => url.replace(/\/$/, '').split('/').pop() ?? '';
+const reach = [
+  links.linkedin && { name: 'LinkedIn', text: handle(links.linkedin), href: links.linkedin },
+  links.x && { name: 'X', text: `@${handle(links.x)}`, href: links.x },
+  links.github && { name: 'GitHub', text: handle(links.github), href: links.github },
+].filter(Boolean) as { name: string; text: string; href: string }[];
+
 const menu = [
   { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#built' },
-  { label: 'Now', href: '#now' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Contact', href: '#contact' },
 ];
+const tints = ['amber', 'blue', 'green', 'rose'];
+const year = new Date().getFullYear();
 ---
 
 <Base>
-  <a class="skip" href="#about">Skip to content</a>
+  <Sprite />
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header class="bar" id="bar" inert>
-    <a class="display" href="#top">{name}</a>
-    <nav aria-label="Sections">
-      {menu.map((m) => <a href={m.href}>{m.label}</a>)}
-      <a class="say" href="#hello">Say hello</a>
-    </nav>
+  <header class="bar">
+    <div class="wrap">
+      <a class="me" href="#hello">
+        <span class="avatar small">
+          {portrait ? <Picture src={portrait} alt="" formats={['avif', 'webp']} widths={[56, 84]} sizes="28px" loading="eager" /> : site.initials}
+        </span>
+        <span>{site.name}</span>
+      </a>
+
+      <nav class="tabs" aria-label="Sections">
+        <span class="pill" aria-hidden="true"></span>
+        {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+      </nav>
+
+      <div class="mods">
+        <div class="mod">
+          <button class="chip" id="clock-button" type="button" aria-expanded="false" aria-controls="clock-card">
+            <span class="live" aria-hidden="true"></span>
+            <span class="city">{site.city}</span>
+            <time id="clock" data-zone={site.timeZone}>--:--</time>
+          </button>
+          <div class="pop" id="clock-card">
+            <p class="where">{site.city}, {site.country}</p>
+            <p class="big" id="clock-full" aria-hidden="true">--:--:--</p>
+            <p class="date" id="clock-date">&nbsp;</p>
+            <dl>
+              <div><dt>Time zone</dt><dd id="clock-zone">&nbsp;</dd></div>
+              <div><dt>From you</dt><dd id="clock-gap">&nbsp;</dd></div>
+            </dl>
+          </div>
+        </div>
+        <button class="chip find" id="find" type="button" aria-haspopup="dialog" aria-label="Search this site">
+          <Icon name="search" size={15} />
+          <span>Search</span>
+          <kbd id="find-key">Ctrl K</kbd>
+        </button>
+        <button class="chip square" id="theme" type="button" aria-label="Switch theme">
+          <Icon name="sun" class="sun" />
+          <Icon name="moon" class="moon" />
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main class="over">
-    <section class="hero" id="top">
-      <div class="top">
-        <a class="mark" href="#top" aria-label={name}>{site.initials}</a>
-        <nav aria-label="Main">
-          {menu.map((m) => <a href={m.href}>{m.label}</a>)}
-          <a class="say" href="#hello">Say hello</a>
-        </nav>
-      </div>
+  <div class="backdrop" aria-hidden="true"><canvas class="cells" data-cells></canvas></div>
 
-      <div class="who">
-        <h1 class="name" aria-label={name}>
-          {
-            [site.first, site.last].map((word, w) => (
-              <span class="l" aria-hidden="true">
-                {letters(word).map((c, i) => (
-                  <span class="c" style={`--i:${w * site.first.length + i}`}>{c}</span>
-                ))}
-              </span>
-            ))
-          }
-        </h1>
-        <p class="role"><b>{site.role}.</b> {site.tagline}</p>
-        <figure class="photo">
-          <div class="frame">
+  <main id="main">
+    <div class="wrap grid">
+      <div class="col left">
+      <section class="intro" id="hello" data-spy>
+        <div class="id" style="--i:0">
+          <span class="avatar">
             {
               portrait ? (
                 <Picture
                   src={portrait}
-                  alt={`Portrait of ${name}`}
+                  alt={`Portrait of ${site.name}`}
                   formats={['avif', 'webp']}
-                  widths={[320, 480, 672].filter((w) => w <= portrait.width)}
-                  sizes="(min-width: 820px) 23vw, 52vw"
+                  widths={widths(portrait, [128, 192])}
+                  sizes="64px"
                   loading="eager"
                 />
               ) : (
-                <span class="display" aria-hidden="true">{site.initials}</span>
+                site.initials
               )
             }
-          </div>
-        </figure>
-      </div>
-    </section>
+          </span>
+          <p>
+            <b>{site.name}</b>
+            <span>{site.role}, {site.city}</span>
+          </p>
+        </div>
+        <h1 style="--i:1">{site.headline}</h1>
+        <p class="lead" style="--i:2">{site.lead}</p>
+        <div class="actions" style="--i:3">
+          <a class="btn primary" href="#contact">Get in touch</a>
+          {links.github && <a class="btn" href={links.github} rel="noopener"><Icon name="GitHub" />GitHub</a>}
+          {links.linkedin && <a class="btn square" href={links.linkedin} rel="noopener" aria-label="LinkedIn"><Icon name="LinkedIn" /></a>}
+          {links.x && <a class="btn square" href={links.x} rel="noopener" aria-label="X"><Icon name="X" size={15} /></a>}
+        </div>
+      </section>
 
-    <div class="sheet" id="sheet">
-      <section class="band about" id="about">
-        <h2 data-reveal="rise"><span class="l"><span class="w">About me</span></span></h2>
-        <div>
-          <div class="pick">
-            <p class="ask" id="ask">How much time do you have?</p>
-            <div class="dial" role="radiogroup" aria-labelledby="ask">
-              <span class="thumb" aria-hidden="true"></span>
-              <button role="radio" aria-checked="true" data-len="short">10 seconds</button>
-              <button role="radio" aria-checked="false" data-len="mid" tabindex="-1">1 minute</button>
+        <section id="about" data-spy>
+          <h2 class="title">About</h2>
+          <div class="prose">
+            {about.map((p) => <p>{rich(p).map((part) => (part.href ? <a href={part.href} rel="noopener">{part.text}</a> : part.text))}</p>)}
+          </div>
+        </section>
+
+        <section id="experience" data-spy>
+          <h2 class="title">Experience</h2>
+          <div class="rows">
+            {
+              experience.map((job, i) => (
+                <details class="row" name="experience">
+                  <summary>
+                    <span class="tile" data-tint={tints[i % tints.length]} aria-hidden="true">{job.org[0]}</span>
+                    <span class="what">
+                      <b>{job.org}</b>
+                      <span>{job.role}</span>
+                    </span>
+                    <span class="when">{job.period}</span>
+                    <Icon name="chevron" class="chev" />
+                  </summary>
+                  <div class="more">
+                    <p>{job.detail}</p>
+                    {job.href && <a href={job.href} rel="noopener">{job.href.replace(/^https?:\/\//, '')}<Icon name="arrow" size={13} /></a>}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="col right" aria-label="At a glance">
+        <section class="panel glow now" style="--i:4">
+          <div class="head">
+            <h2>Now</h2>
+            <time datetime={now.datetime}>{now.label}</time>
+          </div>
+          <ul>
+            {now.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section class="panel glow activity" style="--i:5">
+          <div class="head">
+            <h2>GitHub activity</h2>
+            {links.github && <a href={links.github} rel="noopener">{handle(links.github)}<Icon name="arrow" size={13} /></a>}
+          </div>
+          <div class="chart" style={`--weeks:${weeks.length}`}>
+            <div class="months" aria-hidden="true">
+              {months.map((m) => <span style={`grid-column:${m.i + 1}`}>{m.name}</span>)}
+            </div>
+            <div class="heat" role="img" data-from={weeks[0][0].date.toISOString().slice(0, 10)} aria-label={`${total} contributions in the last ${weeks.length} weeks`}>
               {
-                bio.more.length > 0 && (
-                  <button role="radio" aria-checked="false" data-len="long" tabindex="-1">The long version</button>
-                )
+                weeks.map((week, w) => (
+                  <span class="week" style={`--w:${w}`}>
+                    {week.map((d) => (
+                      <i data-c={d.count || undefined} data-l={level(d.count) || undefined} />
+                    ))}
+                  </span>
+                ))
               }
             </div>
           </div>
-          <div class="bio" aria-live="polite">
-            <div class="short" data-len="short"><p>{bio.short}</p></div>
-            <div class="mid" data-len="mid" hidden>{bio.mid.map((p) => <p>{p}</p>)}</div>
-            {bio.more.length > 0 && <div class="long" data-len="long" hidden>{long.map((p) => <p>{p}</p>)}</div>}
+          <div class="foot">
+            <p><b data-count={total} style={`--digits:${String(total).length}`}>{total}</b> contributions in {weeks.length} weeks</p>
+            <p class="key" aria-hidden="true">Less <i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="band craft" id="craft">
-        <h2 data-reveal="rise"><span class="l"><span class="w">What I work on</span></span></h2>
-        <dl>
+        <section class="panel glow education" style="--i:6">
+          <div class="head"><h2>Education</h2></div>
           {
-            craft.map((item, i) => (
-              <div data-reveal="rule" style={`--i:${i % 2}`}>
-                <dt>{item.name}</dt>
-                <dd>{item.line}</dd>
+            education.map((school) => (
+              <div class="school">
+                <span class="tile" data-tint="green" aria-hidden="true">{school.org[0]}</span>
+                <p>
+                  <b>{school.org}</b>
+                  <span>{school.role}</span>
+                  <span class="when">{school.period}</span>
+                </p>
               </div>
             ))
           }
-        </dl>
-      </section>
+        </section>
 
-      <section class="band built" id="built">
-        <h2 data-reveal="rise"><span class="l"><span class="w">Things I've built</span></span></h2>
-        <ul>
+        <section class="panel glow stack" style="--i:7">
+          <div class="head"><h2>Stack</h2></div>
           {
-            projects.map((p) => {
-              const meta = image(p.image);
-              return (
-                <li>
-                  <div class="head">
-                    <h3>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3>
-                    <p>{p.summary}</p>
-                  </div>
-                  <div data-reveal="wipe">
-                  <figure class:list={['shot', p.shape]}>
-                    <Picture
-                      src={meta}
-                      alt={p.alt}
-                      formats={['avif', 'webp']}
-                      widths={widths(meta)}
-                      sizes={p.shape === 'strip' ? `${meta.width}px` : '(min-width: 820px) 84vw, 190vw'}
-                      loading="lazy"
-                    />
-                  </figure>
-                  </div>
-                </li>
-              );
-            })
+            stack.map((set) => (
+              <div class="set">
+                <h3>{set.group}</h3>
+                <ul class="chips">
+                  {set.items.map((name) => (
+                    <li style={brandColour(name) ? `--brand:${brandColour(name)}` : undefined}>
+                      <Icon name={name} size={14} />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
           }
-          <li class="open">More on the way.</li>
-        </ul>
-      </section>
-
-      <section class="band now" id="now">
-        <div>
-          <h2 data-reveal="rise"><span class="l"><span class="w">Now</span></span></h2>
-          <time datetime={now.datetime}>{now.label}</time>
-        </div>
-        <ul>
-          {now.items.map((item, i) => <li data-reveal="step" style={`--i:${i}`}>{item}</li>)}
-        </ul>
-      </section>
+        </section>
+      </aside>
     </div>
-  </main>
 
-    <footer class="hello" id="contact">
-      <div>
-        <h2 class="name" aria-label="Say hello.">
-          <span class="l" aria-hidden="true">
-            {letters('Say hello.').map((c, i) => <span class="c" style={`--i:${i}`}>{c}</span>)}
-          </span>
-        </h2>
+    <section class="wrap projects" id="projects" data-spy>
+      <div class="title">
+        <h2>Projects</h2>
+        {links.github && <a href={`${links.github}?tab=repositories`} rel="noopener">All on GitHub<Icon name="arrow" size={13} /></a>}
+      </div>
+
+      <article class="card featured glow" data-reveal>
+        <div class="body">
+          <p class="year">{featured.year}</p>
+          <h3><a href={featured.href} rel="noopener">{featured.name}<Icon name="arrow" /></a></h3>
+          <p>{featured.summary}</p>
+          <ul class="tags">{featured.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <Terminal />
+      </article>
+
+      <div class="cards two">
         {
-          shown.length > 0 && (
-            <>
-              <p>{hasEmail ? 'The best way to reach me is email.' : 'You can find me here.'}</p>
-              <p class="links">
-                {shown.map((l) => (
-                  <a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>
-                ))}
-              </p>
-            </>
-          )
+          tools.map((p, i) => (
+            <article class="card glow" data-reveal data-tilt style={`--i:${i}`}>
+              <figure class:list={['shot', p.fit]} style={p.focus ? `--focus:${p.focus}` : undefined}>
+                <Picture
+                  src={image(p.image)}
+                  fallbackFormat={fallback(image(p.image))}
+                  alt={p.alt}
+                  formats={['avif', 'webp']}
+                  widths={widths(image(p.image), frame(p, 'wide').widths)}
+                  sizes={frame(p, 'wide').sizes}
+                  loading="lazy"
+                />
+              </figure>
+              <div class="body">
+                <h3><a href={p.href} rel="noopener">{p.name}<Icon name="arrow" /></a></h3>
+                <p>{p.summary}</p>
+                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+            </article>
+          ))
         }
       </div>
-      <small><span>{name}</span><span>{site.role}</span></small>
-    </footer>
-    <span id="hello" aria-hidden="true"></span>
+
+      <p class="sub">Games, on the side</p>
+      <div class="cards three">
+        {
+          games.map((p, i) => (
+            <article class="card glow" data-reveal data-tilt style={`--i:${i}`}>
+              <figure class:list={['shot', p.fit]} style={p.focus ? `--focus:${p.focus}` : undefined}>
+                <Picture
+                  src={image(p.image)}
+                  fallbackFormat={fallback(image(p.image))}
+                  alt={p.alt}
+                  formats={['avif', 'webp']}
+                  widths={widths(image(p.image), frame(p, 'small').widths)}
+                  sizes={frame(p, 'small').sizes}
+                  loading="lazy"
+                />
+              </figure>
+              <div class="body">
+                <h3><a href={p.href} rel="noopener">{p.name}<Icon name="arrow" /></a></h3>
+                <p>{p.summary}</p>
+                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wrap" id="contact" data-spy>
+      <div class="panel reach glow" data-reveal>
+        <canvas class="cells" data-cells aria-hidden="true"></canvas>
+        <div class="say">
+          <h2>{contact.title}</h2>
+          <p>{contact.text}</p>
+          {
+            links.email && (
+              <div class="actions">
+                <a class="btn primary" href={`mailto:${links.email}`}><Icon name="mail" />Email me</a>
+                <button class="btn" type="button" data-copy={links.email}>
+                  <Icon name="copy" class="idle" /><Icon name="check" class="done" /><span>Copy address</span>
+                </button>
+              </div>
+            )
+          }
+        </div>
+        <ul class="ways">
+          {
+            reach.map((way) => (
+              <li>
+                <a href={way.href} rel="noopener">
+                  <span class="tile plain" aria-hidden="true"><Icon name={way.name} size={17} /></span>
+                  <span class="what"><b>{way.name}</b><span>{way.text}</span></span>
+                  <Icon name="arrow" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap end">
+    <p>&copy; {year} {site.name}</p>
+    <p>Activity updated {synced}</p>
+    <a href="#hello"><Icon name="top" size={14} />Back to top</a>
+  </footer>
+
+  <div class="tip" id="tip" role="presentation"></div>
+
+  <dialog class="palette" id="palette" aria-label="Search this site">
+    <div class="field">
+      <Icon name="search" size={18} />
+      <input
+        id="query"
+        type="text"
+        placeholder="Jump to a section or a link"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="results"
+        aria-autocomplete="list"
+        aria-label="Search this site"
+      />
+      <kbd>Esc</kbd>
+    </div>
+    <ul id="results" role="listbox" aria-label="Results">
+      {
+        [{ label: 'Top', href: '#hello' }, ...menu].map((m, i) => (
+          <li role="option" id={`go-${i}`} aria-selected="false" data-go={m.href}>
+            <Icon name="section" /><span>{m.label}</span><small>Section</small>
+          </li>
+        ))
+      }
+      {
+        reach.map((way, i) => (
+          <li role="option" id={`open-${i}`} aria-selected="false" data-open={way.href}>
+            <Icon name={way.name} /><span>{way.name}</span><small>{way.text}</small>
+          </li>
+        ))
+      }
+      {
+        [featured, ...tools, ...games].map((p, i) => (
+          <li role="option" id={`project-${i}`} aria-selected="false" data-open={p.href}>
+            <Icon name="arrow" /><span>{p.name}</span><small>Project</small>
+          </li>
+        ))
+      }
+      {
+        links.email && (
+          <li role="option" id="do-copy" aria-selected="false" data-do="copy" data-value={links.email}>
+            <Icon name="copy" /><span>Copy email address</span><small>Action</small>
+          </li>
+        )
+      }
+      <li role="option" id="do-theme" aria-selected="false" data-do="theme">
+        <Icon name="sun" /><span>Switch theme</span><small>Action</small>
+      </li>
+    </ul>
+    <p class="none" id="none" hidden>Nothing matches that.</p>
+    <p class="hint" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span></p>
+  </dialog>
 </Base>
 
 <script>
