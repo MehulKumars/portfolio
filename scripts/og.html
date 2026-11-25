@@ -1,0 +1,47 @@
+<!doctype html>
+<!--
+  The picture that appears when the site's link is shared (LinkedIn, Discord, WhatsApp and so on).
+  The finished picture is public/og.png, 1200 by 630 pixels.
+
+  To change it: edit the words below, open this file in a browser window sized to 1200 by 630,
+  take a screenshot of the page and save it over public/og.png.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sharing card</title>
+    <style>
+      @font-face { font-family: 'Fraunces'; font-weight: 500; src: url(../node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff2); }
+      @font-face { font-family: 'Mona Sans'; font-weight: 200 900; src: url(../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2); }
+      * { box-sizing: border-box; margin: 0; }
+      body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0d0e1b; color: #f2efe8; font-family: 'Mona Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+      .light { position: absolute; inset: 0; background: radial-gradient(46% 72% at 86% 0%, rgb(247 177 60 / 0.2), transparent 72%), radial-gradient(50% 80% at 6% 0%, rgb(122 134 255 / 0.14), transparent 70%); }
+      .cells {
+        position: absolute; inset: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect x='4' y='4' width='44' height='44' rx='10' fill='%23f7b13c' fill-opacity='.14'/%3E%3C/svg%3E");
+        -webkit-mask-image: radial-gradient(64% 96% at 88% 0%, #000, transparent 76%);
+        mask-image: radial-gradient(64% 96% at 88% 0%, #000, transparent 76%);
+      }
+      main { position: absolute; inset: 0; padding: 68px 80px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+      .id { display: flex; align-items: center; gap: 24px; }
+      .id img { width: 92px; height: 92px; border-radius: 26px; object-fit: cover; box-shadow: 0 0 0 2px #363b5e; }
+      .id b { display: block; font-size: 32px; font-weight: 620; letter-spacing: -0.01em; }
+      .id span { font-size: 24px; color: #a5a8c0; }
+      h1 { max-width: 16em; font: 500 70px/1.06 'Fraunces', Georgia, serif; letter-spacing: -0.022em; }
+      .foot { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 600; color: #f7b13c; }
+      .foot i { width: 12px; height: 12px; border-radius: 50%; background: #f7b13c; }
+    </style>
+  </head>
+  <body>
+    <div class="light"></div>
+    <div class="cells"></div>
+    <main>
+      <div class="id">
+        <img src="../src/assets/portrait.jpg" alt="" />
+        <p><b>Mehul Kumar</b><span>Full-stack developer, New Delhi</span></p>
+      </div>
+      <h1>I build web apps, AI tools and automations for startups.</h1>
+      <p class="foot"><i></i>mehulkumar.dev</p>
+    </main>
+  </body>
+</html>

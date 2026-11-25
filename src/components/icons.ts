@@ -17,7 +17,7 @@ import {
   siUnrealengine,
   siLinux,
   siGithub,
-  siX,
+  siDiscord,
 } from 'simple-icons';
 
 type Brand = { path: string; hex: string };
@@ -41,7 +41,7 @@ export const brand: Record<string, Brand> = {
   'Unreal Engine': siUnrealengine,
   Linux: siLinux,
   GitHub: siGithub,
-  X: siX,
+  Discord: siDiscord,
   LinkedIn: {
     hex: '0A66C2',
     path: 'M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
@@ -56,8 +56,8 @@ export const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-// These three sit in the first screen, so they are drawn into the page itself. The rest load from /icons.svg.
-export const inlineBrands = ['GitHub', 'LinkedIn', 'X'];
+// These two sit in the first screen, so they are drawn into the page itself. The rest load from /icons.svg.
+export const inlineBrands = ['GitHub', 'LinkedIn'];
 
 // A brand colour that is close to black would vanish on the dark theme, so those keep the text colour.
 export const brandColour = (name: string) => {
@@ -79,6 +79,5 @@ export const ui: Record<string, string> = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   section: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
-  enter: '<path d="m9 10-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',
   top: '<path d="m5 12 7-7 7 7M12 19V5"/>',
 };

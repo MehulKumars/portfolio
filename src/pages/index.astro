@@ -62,11 +62,13 @@ const synced = new Date(`${activity.synced}T00:00:00Z`).toLocaleDateString('en-G
 });
 
 const handle = (url: string) => url.replace(/\/$/, '').split('/').pop() ?? '';
+// The ways to reach me. One with `copy` is a button that copies its text; the others are links.
+type Way = { name: string; text: string; href?: string; copy?: string };
 const reach = [
   links.linkedin && { name: 'LinkedIn', text: handle(links.linkedin), href: links.linkedin },
-  links.x && { name: 'X', text: `@${handle(links.x)}`, href: links.x },
   links.github && { name: 'GitHub', text: handle(links.github), href: links.github },
-].filter(Boolean) as { name: string; text: string; href: string }[];
+  links.discord && { name: 'Discord', text: links.discord, copy: links.discord },
+].filter(Boolean) as Way[];
 
 const menu = [
   { label: 'About', href: '#about' },
@@ -84,7 +86,7 @@ const year = new Date().getFullYear();
 
   <header class="bar">
     <div class="wrap">
-      <a class="me" href="#hello">
+      <a class="me" href="#hello" aria-label={`${site.name}, top of the page`}>
         <span class="avatar small">
           {portrait ? <Picture src={portrait} alt="" formats={['avif', 'webp']} widths={[56, 84]} sizes="28px" loading="eager" /> : site.initials}
         </span>
@@ -113,7 +115,7 @@ const year = new Date().getFullYear();
             </dl>
           </div>
         </div>
-        <button class="chip find" id="find" type="button" aria-haspopup="dialog" aria-label="Search this site">
+        <button class="chip find" id="find" type="button" aria-haspopup="dialog">
           <Icon name="search" size={15} />
           <span>Search</span>
           <kbd id="find-key">Ctrl K</kbd>
@@ -126,7 +128,7 @@ const year = new Date().getFullYear();
     </div>
   </header>
 
-  <div class="backdrop" aria-hidden="true"><canvas class="cells" data-cells></canvas></div>
+  <div class="backdrop" aria-hidden="true"><canvas class="cells" data-cells="lit"></canvas></div>
 
   <main id="main">
     <div class="wrap grid">
@@ -159,24 +161,23 @@ const year = new Date().getFullYear();
         <div class="actions" style="--i:3">
           <a class="btn primary" href="#contact">Get in touch</a>
           {links.github && <a class="btn" href={links.github} rel="noopener"><Icon name="GitHub" />GitHub</a>}
-          {links.linkedin && <a class="btn square" href={links.linkedin} rel="noopener" aria-label="LinkedIn"><Icon name="LinkedIn" /></a>}
-          {links.x && <a class="btn square" href={links.x} rel="noopener" aria-label="X"><Icon name="X" size={15} /></a>}
+          {links.linkedin && <a class="btn" href={links.linkedin} rel="noopener"><Icon name="LinkedIn" />LinkedIn</a>}
         </div>
       </section>
 
         <section id="about" data-spy>
-          <h2 class="title">About</h2>
+          <h2 class="title" data-draw>About</h2>
           <div class="prose">
             {about.map((p) => <p>{rich(p).map((part) => (part.href ? <a href={part.href} rel="noopener">{part.text}</a> : part.text))}</p>)}
           </div>
         </section>
 
         <section id="experience" data-spy>
-          <h2 class="title">Experience</h2>
+          <h2 class="title" data-draw>Experience</h2>
           <div class="rows">
             {
               experience.map((job, i) => (
-                <details class="row" name="experience">
+                <details class="row" name="experience" open={i === 0}>
                   <summary>
                     <span class="tile" data-tint={tints[i % tints.length]} aria-hidden="true">{job.org[0]}</span>
                     <span class="what">
@@ -273,7 +274,7 @@ const year = new Date().getFullYear();
     </div>
 
     <section class="wrap projects" id="projects" data-spy>
-      <div class="title">
+      <div class="title" data-draw>
         <h2>Projects</h2>
         {links.github && <a href={`${links.github}?tab=repositories`} rel="noopener">All on GitHub<Icon name="arrow" size={13} /></a>}
       </div>
@@ -283,6 +284,9 @@ const year = new Date().getFullYear();
           <p class="year">{featured.year}</p>
           <h3><a href={featured.href} rel="noopener">{featured.name}<Icon name="arrow" /></a></h3>
           <p>{featured.summary}</p>
+          <dl class="facts">
+            {featured.facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+          </dl>
           <ul class="tags">{featured.tags.map((t) => <li>{t}</li>)}</ul>
         </div>
         <Terminal />
@@ -347,13 +351,19 @@ const year = new Date().getFullYear();
           <h2>{contact.title}</h2>
           <p>{contact.text}</p>
           {
-            links.email && (
+            links.email ? (
               <div class="actions">
                 <a class="btn primary" href={`mailto:${links.email}`}><Icon name="mail" />Email me</a>
-                <button class="btn" type="button" data-copy={links.email}>
+                <button class="btn" type="button" data-copy={links.email} data-said="Email address copied">
                   <Icon name="copy" class="idle" /><Icon name="check" class="done" /><span>Copy address</span>
                 </button>
               </div>
+            ) : (
+              links.linkedin && (
+                <div class="actions">
+                  <a class="btn primary" href={links.linkedin} rel="noopener"><Icon name="LinkedIn" />Message me on LinkedIn</a>
+                </div>
+              )
             )
           }
         </div>
@@ -361,11 +371,21 @@ const year = new Date().getFullYear();
           {
             reach.map((way) => (
               <li>
-                <a href={way.href} rel="noopener">
-                  <span class="tile plain" aria-hidden="true"><Icon name={way.name} size={17} /></span>
-                  <span class="what"><b>{way.name}</b><span>{way.text}</span></span>
-                  <Icon name="arrow" />
-                </a>
+                {
+                  way.copy ? (
+                    <button type="button" data-copy={way.copy} data-said={`${way.name} username copied`}>
+                      <span class="tile plain" aria-hidden="true"><Icon name={way.name} size={17} /></span>
+                      <span class="what"><b>{way.name}</b><span>{way.text}</span></span>
+                      <Icon name="copy" class="idle" /><Icon name="check" class="done" />
+                    </button>
+                  ) : (
+                    <a href={way.href} rel="noopener">
+                      <span class="tile plain" aria-hidden="true"><Icon name={way.name} size={17} /></span>
+                      <span class="what"><b>{way.name}</b><span>{way.text}</span></span>
+                      <Icon name="arrow" />
+                    </a>
+                  )
+                }
               </li>
             ))
           }
@@ -381,6 +401,7 @@ const year = new Date().getFullYear();
   </footer>
 
   <div class="tip" id="tip" role="presentation"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <dialog class="palette" id="palette" aria-label="Search this site">
     <div class="field">
@@ -408,11 +429,17 @@ const year = new Date().getFullYear();
         ))
       }
       {
-        reach.map((way, i) => (
-          <li role="option" id={`open-${i}`} aria-selected="false" data-open={way.href}>
-            <Icon name={way.name} /><span>{way.name}</span><small>{way.text}</small>
-          </li>
-        ))
+        reach.map((way, i) =>
+          way.copy ? (
+            <li role="option" id={`open-${i}`} aria-selected="false" data-do="copy" data-value={way.copy} data-said={`${way.name} username copied`}>
+              <Icon name={way.name} /><span>Copy {way.name} username</span><small>{way.text}</small>
+            </li>
+          ) : (
+            <li role="option" id={`open-${i}`} aria-selected="false" data-open={way.href}>
+              <Icon name={way.name} /><span>{way.name}</span><small>{way.text}</small>
+            </li>
+          ),
+        )
       }
       {
         [featured, ...tools, ...games].map((p, i) => (
@@ -423,7 +450,7 @@ const year = new Date().getFullYear();
       }
       {
         links.email && (
-          <li role="option" id="do-copy" aria-selected="false" data-do="copy" data-value={links.email}>
+          <li role="option" id="do-copy" aria-selected="false" data-do="copy" data-value={links.email} data-said="Email address copied">
             <Icon name="copy" /><span>Copy email address</span><small>Action</small>
           </li>
         )

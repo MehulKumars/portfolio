@@ -16,10 +16,11 @@ export const site = {
 
 // Leave a link empty ('') and it is not shown.
 export const links = {
-  email: '', // e.g. 'you@your-domain.com'
+  email: '', // e.g. 'hello@mehulkumar.dev'
   github: 'https://github.com/MehulKumars',
   linkedin: 'https://www.linkedin.com/in/mehulkumars-profile',
-  x: 'https://x.com/lordlitachi',
+  // Your Discord username. Discord has no public profile address by name, so the site shows it with a copy button.
+  discord: '',
 };
 
 export const about = [
@@ -102,6 +103,13 @@ export const featured = {
     'An offline security scanner for AI-agent skills. It finds malware, prompt injection, hidden Unicode and data exfiltration before you install a skill, and writes reports for people and for LLMs.',
   tags: ['Python', 'Static analysis', 'SARIF', 'Claude Code', 'MCP'],
   href: 'https://github.com/MehulKumars/skillaudit',
+  // Short, checkable facts shown under the summary. Keep them true to the tool's own README.
+  facts: [
+    ['Rules', '225'],
+    ['Reports', 'Markdown, JSON, HTML, SARIF'],
+    ['Dependencies', 'None'],
+    ['Network', 'Never used'],
+  ],
 };
 
 // The terminal on the skillaudit card replays this, line by line. It is real output from the tool.

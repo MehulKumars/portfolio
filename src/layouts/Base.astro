@@ -1,13 +1,25 @@
 ---
 import '../styles/global.css';
 import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url';
+import fraunces from '@fontsource/fraunces/files/fraunces-latin-500-normal.woff2?url';
 import { site, links } from '../data/site';
 
 const title = `${site.name}, ${site.role.toLowerCase()}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const card = Astro.site ? new URL('og.png', Astro.site).href : undefined;
 
-// The typeface is served from this site, one file, loaded before anything else needs it.
-const fonts = `@font-face{font-family:'Mona Sans';font-style:normal;font-display:swap;font-weight:200 900;src:url(${mona}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
+// The page background in each theme. The browser's own bars take this colour on phones.
+const paper = { dark: '#0d0e1b', light: '#f3f3f8' };
+
+// Two typefaces, both served from this site: Mona Sans for the interface, Fraunces for the headings.
+// The last rule sizes Georgia to match Fraunces, so the headline does not jump when the real face arrives.
+const latin =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const fonts = [
+  `@font-face{font-family:'Mona Sans';font-style:normal;font-display:swap;font-weight:200 900;src:url(${mona}) format('woff2-variations');unicode-range:${latin}}`,
+  `@font-face{font-family:'Fraunces';font-style:normal;font-display:swap;font-weight:500;src:url(${fraunces}) format('woff2');unicode-range:${latin}}`,
+  `@font-face{font-family:'Fraunces fallback';src:local('Georgia');size-adjust:107%}`,
+].join('');
 
 const person = {
   '@context': 'https://schema.org',
@@ -17,7 +29,7 @@ const person = {
   description: site.description,
   address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
   ...(canonical ? { url: canonical } : {}),
-  sameAs: [links.github, links.linkedin, links.x].filter(Boolean),
+  sameAs: [links.github, links.linkedin].filter(Boolean),
 };
 ---
 
@@ -28,14 +40,19 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={site.description} />
-    <meta name="theme-color" content="#0c0e11" />
+    <meta name="theme-color" content={paper.dark} data-dark={paper.dark} data-light={paper.light} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={site.description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {card && <meta property="og:image" content={card} />}
+    {card && <meta property="og:image:width" content="1200" />}
+    {card && <meta property="og:image:height" content="630" />}
+    {card && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fonts}></style>
     <!-- Sets the theme before the first paint: the visitor's saved choice, otherwise their system setting. -->
     <script is:inline>
@@ -48,9 +65,12 @@ const person = {
           theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0c0e11' : '#f4f5f7';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        meta.content = meta.dataset[theme];
       })();
     </script>
+    <!-- Without scripting, the controls that need it are left out rather than shown not working. -->
+    <noscript><style>#clock, #find, #theme { display: none; }</style></noscript>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   </head>
   <body>

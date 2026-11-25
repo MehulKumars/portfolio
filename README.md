@@ -1,6 +1,6 @@
 # Mehul Kumar: personal site
 
-A one-page personal site built with [Astro](https://astro.build). It ships as plain HTML, CSS and a small script: no framework runs in the browser, and the typeface and icons are served from the site itself.
+A one-page personal site built with [Astro](https://astro.build), made for the address `mehulkumar.dev` (not deployed there yet). It ships as plain HTML, CSS and a small script: no framework runs in the browser, and the typefaces and icons are served from the site itself.
 
 ## Run it
 
@@ -19,7 +19,8 @@ Needs Node 22.23.4 or newer.
 Everything the site says is in `src/data/site.ts`: the headline and intro, the About text, the Now list, experience, education, the stack, the projects and the contact links. Text written as `[words](https://address)` becomes a link.
 
 - **Experience:** each entry has `org`, `role`, `period` and `detail`. `period` is free text, for example `Sep 2025 – Present`. `detail` is what opens when a visitor clicks the row.
-- **Contact links:** fill in `links`. An empty one is not shown. Adding `email` also adds "Email me", a copy button and a search action.
+- **Contact links:** fill in `links`. An empty one is not shown. Adding `email` also adds "Email me", a copy button and a search action; without one, the contact panel's main button goes to LinkedIn. `discord` is a username, shown with a copy button, because Discord has no public profile address by name.
+- **The featured project's facts:** the four short facts on the skillaudit card are `featured.facts`. Keep them true to the tool's own README.
 - **Your photo:** `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`). Replace the file to change it. Without one, your initials show.
 - **A new project:** put its screenshot in `src/assets/` and add an entry to `tools` or `games`. `fit` controls how the screenshot sits in its frame: `cover` fills it, `zoom` shows the top-left of a large screenshot, `phone` is for a tall phone screenshot.
 - **The terminal on the skillaudit card:** it replays the lines in `demo`, as text. Change the lines there to show a different run.
@@ -31,12 +32,20 @@ The chart reads `src/data/github.json`, a snapshot of your contribution counts p
 
 ## Change how it looks
 
-Colours, the typeface and the easing curve are the variables at the top of `src/styles/global.css`. Each colour is written once as `light-dark(light value, dark value)`. Visitors get the theme their system asks for, and the button in the bar switches it and remembers the choice.
+Colours, the typefaces and the easing curve are the variables at the top of `src/styles/global.css`. Each colour is written once as `light-dark(light value, dark value)`. Visitors get the theme their system asks for, and the button in the bar switches it and remembers the choice.
+
+- **Palette:** indigo for the page and the text, marigold for anything live or clickable. `--accent` is marigold used as ink (text, outlines), `--gold` is marigold used as paint (fills, the main button).
+- **Typefaces:** headings are set in Fraunces (`--display`), everything else in Mona Sans (`--font`). To go back to one typeface, set `--display` to `var(--font)`.
+- **The two page colours** are also written once in `src/layouts/Base.astro` (`paper`), for the browser's own bars on phones. Change them there if you change `--bg`.
+
+## The sharing picture
+
+`public/og.png` is the picture shown when the site's link is shared. Its source is `scripts/og.html`: edit the words there, open it in a browser window sized 1200 by 630, and save a screenshot over `public/og.png`.
 
 ## Before publishing
 
-1. Fill in the experience dates and add an email address if you want one shown, in `src/data/site.ts`.
-2. Set `site` in `astro.config.mjs` to your real address. That switches on the canonical link and the `og:url` tag.
+1. Fill in the experience dates, and add an email address and a Discord username if you want them shown, in `src/data/site.ts`.
+2. `site` in `astro.config.mjs` is the real address. It feeds the canonical link, the sharing tags, `/sitemap.xml` and `/robots.txt`. Change it there if the domain changes.
 3. If the site will live in a subfolder instead of at the root of a domain, also set `base` there.
 
 ## Deploy
@@ -50,13 +59,16 @@ src/data/site.ts          the words
 src/data/github.json      the activity chart's numbers (written by npm run sync)
 src/pages/index.astro     the page
 src/pages/icons.svg.ts    builds /icons.svg, the technology icons
+src/pages/sitemap.xml.ts  builds /sitemap.xml
+src/pages/robots.txt.ts   builds /robots.txt
 src/components/           icons (the list, the drawing, the in-page sprite) and the terminal replay
-src/layouts/Base.astro    the <head>: font, theme, meta tags
+src/layouts/Base.astro    the <head>: fonts, theme, meta tags
 src/styles/global.css     all styling and motion
-src/scripts/site.ts       the behaviours: theme, clock, tabs, search, chart tooltip, card tilt
-src/scripts/cells.ts      the background field of squares (pointer light, click ring, sparks)
+src/scripts/site.ts       the behaviours: theme, clock, tabs, search, chart tooltip, card tilt, copy
+src/scripts/cells.ts      the background field of squares (lighting, pointer light, click ring, sparks)
 src/assets/               images, optimised at build time
-public/                   files copied as they are (favicon, robots.txt)
+public/                   files copied as they are (favicon, the sharing picture)
 scripts/sync-github.mjs   the activity chart refresh
+scripts/og.html           the source of the sharing picture
 designs/                  earlier design prototypes, not part of the site
 ```

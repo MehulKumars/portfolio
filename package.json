@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@fontsource-variable/mona-sans": "5.3.0",
+    "@fontsource/fraunces": "5.3.0",
     "astro": "7.4.13"
   },
   "devDependencies": {

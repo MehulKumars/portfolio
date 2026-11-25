@@ -16,7 +16,8 @@ const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-colo
 function label() {
   const dark = root.dataset.theme === 'dark';
   themeButton?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  if (themeMeta) themeMeta.content = dark ? '#0c0e11' : '#f4f5f7';
+  // the two page colours are written on the tag itself, in src/layouts/Base.astro
+  if (themeMeta) themeMeta.content = themeMeta.dataset[dark ? 'dark' : 'light'] ?? themeMeta.content;
 }
 function flip() {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -170,7 +171,8 @@ addEventListener('resize', () => {
 spy();
 document.fonts.ready.then(() => movePill(current));
 
-// 4. Things further down the page settle in once, when they are reached.
+// 4. Things further down the page settle in once, when they are reached,
+//    and the rule beside each section heading draws itself.
 const seen = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
@@ -181,10 +183,10 @@ const seen = new IntersectionObserver(
   },
   { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
 );
-document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+document.querySelectorAll('[data-reveal], [data-draw]').forEach((el) => seen.observe(el));
 
-// 5. With a mouse, a soft light follows the pointer along the edge of panels and cards,
-//    and the smaller project cards lean a little towards it.
+// 5. With a mouse, a soft light follows the pointer over panels and cards,
+//    and the smaller project cards lean a little towards it while their picture shifts the other way.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const LEAN = 5; // degrees from one edge of a card to the other
   let lit: HTMLElement | null = null;
@@ -192,8 +194,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   let py = 0;
   let waiting = false;
   const level = (el: HTMLElement | null) => {
-    el?.style.removeProperty('--rx');
-    el?.style.removeProperty('--ry');
+    for (const name of ['--rx', '--ry', '--sx', '--sy']) el?.style.removeProperty(name);
   };
   addEventListener(
     'pointermove',
@@ -213,8 +214,12 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
         lit.style.setProperty('--mx', `${px - box.left}px`);
         lit.style.setProperty('--my', `${py - box.top}px`);
         if (calm || !('tilt' in lit.dataset)) return;
-        lit.style.setProperty('--ry', `${(((px - box.left) / box.width - 0.5) * LEAN).toFixed(2)}deg`);
-        lit.style.setProperty('--rx', `${((0.5 - (py - box.top) / box.height) * LEAN).toFixed(2)}deg`);
+        const across = (px - box.left) / box.width - 0.5; // from -0.5 at the left edge to 0.5 at the right
+        const down = (py - box.top) / box.height - 0.5;
+        lit.style.setProperty('--ry', `${(across * LEAN).toFixed(2)}deg`);
+        lit.style.setProperty('--rx', `${(-down * LEAN).toFixed(2)}deg`);
+        lit.style.setProperty('--sx', across.toFixed(3));
+        lit.style.setProperty('--sy', down.toFixed(3));
       });
     },
     { passive: true },
@@ -286,25 +291,31 @@ if (heat && tip) {
   addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
 }
 
-// 7. Copying the email address, with a short confirmation.
-async function copy(text: string, button?: HTMLElement | null) {
+// 7. Copying an address or a username. A short message at the bottom of the screen confirms it,
+//    and the button that was pressed shows a tick for a moment.
+const toast = $('toast');
+let toastTimer = 0;
+function say(words: string) {
+  if (!toast) return;
+  toast.textContent = words;
+  toast.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove('on'), 1800);
+}
+async function copy(text: string, said = 'Copied', button?: HTMLElement | null) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    return;
+    return say('Could not copy. Select the text and copy it by hand.');
   }
+  say(said);
   if (!button) return;
-  const words = button.querySelector('span');
-  const before = words?.textContent ?? '';
   button.classList.add('copied');
-  if (words) words.textContent = 'Copied';
-  setTimeout(() => {
-    button.classList.remove('copied');
-    if (words) words.textContent = before;
-  }, 1600);
+  setTimeout(() => button.classList.remove('copied'), 1800);
 }
-const copyButton = document.querySelector<HTMLElement>('[data-copy]');
-copyButton?.addEventListener('click', () => copy(copyButton.dataset.copy ?? '', copyButton));
+document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) => {
+  button.addEventListener('click', () => copy(button.dataset.copy ?? '', button.dataset.said, button));
+});
 
 // 8. Search: Ctrl K (or the button) opens a list of sections, links and actions.
 const palette = $<HTMLDialogElement>('palette');
@@ -344,7 +355,7 @@ if (palette && query) {
     if (go) location.hash = go;
     else if (open) window.open(open, '_blank', 'noopener');
     else if (option.dataset.do === 'theme') switchTheme();
-    else if (option.dataset.do === 'copy' && value) copy(value);
+    else if (option.dataset.do === 'copy' && value) copy(value, option.dataset.said);
   };
   const show = () => {
     shut();
