@@ -12,7 +12,7 @@ const days = viewer.contributionsCollection.contributionCalendar.weeks.flatMap((
 
 const data = {
   login: viewer.login,
-  synced: new Date().toISOString().slice(0, 10),
+  synced: days.at(-1).date, // the last day the chart covers, as GitHub dates it
   from: days[0].date, // counts run day by day from this date
   counts: days.map((day) => day.contributionCount),
 };
