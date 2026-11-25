@@ -20,7 +20,7 @@ export const links = {
   github: 'https://github.com/MehulKumars',
   linkedin: 'https://www.linkedin.com/in/mehulkumars-profile',
   // Your Discord username. Discord has no public profile address by name, so the site shows it with a copy button.
-  discord: '',
+  discord: 'mehul._mli',
 };
 
 export const about = [
