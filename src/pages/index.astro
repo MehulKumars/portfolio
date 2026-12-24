@@ -39,22 +39,22 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
     <section class="half" id="work">
       <div class="head">
         <h2>Work</h2>
-        <button type="button" id="motion" hidden>Pause videos</button>
+        <button type="button" class="link" id="motion" hidden>Pause videos</button>
       </div>
       {
         projects.map((p, i) => (
-          <article class="piece">
+          <article class:list={['piece', i === 0 && 'wide']}>
             {p.length ? (
-              <a class="screen" href={film(p.id)} data-film={p.name} aria-label={`Play the ${p.name} film, ${p.length}`}>
+              <a class="screen" href={film(p.id)} data-film={p.name} data-hint={`Play film, ${p.length}`} aria-label={`Play the ${p.name} film, ${p.length}`}>
                 <Loop id={p.id} alt={p.alt} first={i === 0} />
               </a>
             ) : (
-              <a class="screen" href={p.live?.href ?? p.source} rel="noopener" aria-label={`Open ${p.name}`}>
+              <a class="screen" href={p.live?.href ?? p.source} rel="noopener" data-hint={p.live?.text ?? 'See the code'} aria-label={`Open ${p.name}`}>
                 <Loop id={p.id} alt={p.alt} />
               </a>
             )}
             <div class="caption">
-              <h3>{p.name} <span>{p.tags.join(', ')}</span></h3>
+              <header><h3>{p.name}</h3><span class="note">{p.tags.join(', ')}</span></header>
               <p>{p.summary}</p>
               <p class="links">
                 {p.live && <a href={p.live.href} rel="noopener">{p.live.text}</a>}
@@ -69,18 +69,18 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
 
     <section class="quarter" id="games">
       <div class="head">
-        <h2>Mini games</h2>
+        <h2>Games</h2>
       </div>
       {
         games.map((g) => (
           <article class="piece">
-            <a class="phone" href={g.href} rel="noopener" aria-label={`${g.name} on GitHub`}>
+            <a class="phone" href={g.href} rel="noopener" data-hint="See the code" aria-label={`${g.name} on GitHub`}>
               <Loop id={g.id} alt={g.alt} />
             </a>
             <div class="caption">
-              <h3>{g.name}</h3>
+              <header><h3>{g.name}</h3></header>
               <p>{g.summary}</p>
-              <p class="grey">{g.tags.join(', ')}</p>
+              <p class="note">{g.tags.join(', ')}</p>
             </div>
           </article>
         ))
@@ -93,16 +93,18 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
         {
           experience.map((job) => (
             <li>
-              <h3>{job.href ? <a href={job.href} rel="noopener">{job.org}</a> : job.org}{job.period && <span>{job.period}</span>}</h3>
-              <p>{job.role}</p>
-              <p class="grey">{job.detail}</p>
+              <header>
+                <h3>{job.href ? <a href={job.href} rel="noopener">{job.org}</a> : job.org}</h3>
+                {job.period && <span class="note">{job.period}</span>}
+              </header>
+              <p>{job.role}. {job.detail}</p>
             </li>
           ))
         }
         {
           education.map((school) => (
             <li>
-              <h3>{school.org}<span>{school.period}</span></h3>
+              <header><h3>{school.org}</h3><span class="note">{school.period}</span></header>
               <p>{school.role}</p>
             </li>
           ))
@@ -123,10 +125,12 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
 
   <dialog id="theatre" aria-label="Film">
     <video controls playsinline preload="none"></video>
-    <form method="dialog"><p id="film-name"></p><button>Close</button></form>
+    <form method="dialog"><p id="film-name"></p><button class="link">Close</button></form>
   </dialog>
+  <div id="hint" aria-hidden="true"></div>
 </Base>
 
 <script>
   import '../scripts/films';
+  import '../scripts/reading';
 </script>

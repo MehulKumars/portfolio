@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import sans from '../assets/fonts/site-sans.woff2?url';
 import { getImage } from 'astro:assets';
 import { site, links, projects, experience, education, stack } from '../data/site';
 import portrait from '../assets/portrait.jpg';
@@ -14,8 +14,8 @@ const { title = `${site.name}, ${site.role.toLowerCase()} in ${site.city}`, hidd
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const card = Astro.site ? new URL('og.png', Astro.site).href : undefined;
 
-// One typeface, served from this site.
-const font = `@font-face{font-family:'Hanken Grotesk';font-style:normal;font-display:swap;font-weight:100 900;src:url(${hanken}) format('woff2-variations')}`;
+// One typeface, served from this site: Mona Sans, cut down to the letters and weights the page uses.
+const font = `@font-face{font-family:'Site Sans';font-style:normal;font-display:swap;font-weight:400 620;font-stretch:100% 112.5%;src:url(${sans}) format('woff2')}`;
 
 // What search engines read: whose page this is, and what I have made. Everything here is also on the page itself.
 const face = await getImage({ src: portrait, format: 'jpg', width: 455 });
@@ -57,7 +57,8 @@ const facts = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={site.description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
     {hidden ? <meta name="robots" content="noindex" /> : canonical && <link rel="canonical" href={canonical} />}
     {!hidden && <meta name="robots" content="max-image-preview:large" />}
     <meta property="og:type" content="profile" />
@@ -73,7 +74,7 @@ const facts = {
     {card && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={font}></style>
     <!-- Without scripting the stills stand in for the videos. -->
     <noscript><style>video[data-loop] { display: none; }</style></noscript>

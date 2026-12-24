@@ -6,7 +6,7 @@ export const site = {
   role: 'Full-stack developer',
   city: 'New Delhi',
   headline:
-    "I’m a full-stack developer in New Delhi. I build web apps, AI tools and automations for startups, and small puzzle games on the side.",
+    "I’m a full-stack developer in New Delhi. I build web apps, AI tools and automations for startups, and games on the side in Unreal and Unity.",
   description:
     'Mehul Kumar is a full-stack developer in New Delhi. He builds web apps, AI tools and automations for startups, and open source like Platform Zero and Screenshelf.',
 };
@@ -22,14 +22,14 @@ export const links = {
 };
 
 export const about = [
-  'At Cyntius Studios I work on the whole product, mostly in TypeScript with NestJS, Next.js, PostgreSQL and Prisma, on Google Cloud Run. I also build AI tools and automations for clients of my own.',
-  "In my own time I make open source, puzzle games as [Tiffin Games](https://tiffingames.com), and a horror game in Unreal Engine 5.",
+  'At Cynthius Studios I work on the whole product, mostly in TypeScript with NestJS, Next.js, PostgreSQL and Prisma, on Google Cloud Run. I also build AI tools and automations for clients of my own.',
+  'Right now I’m building a survival horror game inspired by A Christmas Carol. I also make open source, and small puzzle games as [Tiffin Games](https://tiffingames.com).',
 ];
 
 // `period` is shown beside the entry, e.g. '2025 – now'. Leave it empty ('') and nothing is shown.
 export const experience = [
   {
-    org: 'Cyntius Studios',
+    org: 'Cynthius Studios',
     role: 'Full-stack developer',
     period: '',
     href: '',
@@ -50,7 +50,7 @@ export const experience = [
     period: '',
     href: 'https://tiffingames.com',
     detail:
-      'Puzzle games for Android made in Godot 4, browser games at games.tiffingames.com, and daily puzzle games for Reddit.',
+      'Android games made in Godot 4, browser games at games.tiffingames.com, and a daily puzzle for Reddit.',
   },
 ];
 
@@ -67,7 +67,7 @@ export const stack = [
   { group: 'Data and cloud', items: ['PostgreSQL', 'Prisma', 'SQLite', 'Google Cloud', 'Docker', 'GitHub Actions'] },
   { group: 'Mobile', items: ['React Native', 'Expo', 'Kotlin', 'Jetpack Compose', 'Swift'] },
   { group: 'Systems and tools', items: ['Rust', 'C++', 'Python', 'Java', 'Lua', 'OpenCV', 'Linux'] },
-  { group: 'Games', items: ['Godot', 'Unreal Engine', 'Reddit Devvit'] },
+  { group: 'Games', items: ['Unreal Engine', 'Unity', 'Godot', 'Reddit Devvit'] },
 ];
 
 // The projects, in the order they are shown. Each one gets a big screen that plays a short silent loop.
@@ -178,7 +178,7 @@ export const projects: Project[] = [
   },
 ];
 
-// The games. Each one plays on its own phone: src/assets/loops/<id>.mp4, 480 wide, recorded from the game itself.
+// The small games. Each one plays on its own phone: src/assets/loops/<id>.mp4, 480 wide, recorded from the game itself.
 export type Game = { id: string; name: string; summary: string; tags: string[]; href: string; alt: string };
 
 export const games: Game[] = [
