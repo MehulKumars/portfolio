@@ -1,0 +1,37 @@
+---
+// A silent loop from src/assets/loops. It loads when it comes near the screen and plays only while it is on it.
+// The still stands in until then, and stays for visitors who prefer less motion.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  id: string;
+  alt: string;
+  still: ImageMetadata;
+}
+const { id, alt, still } = Astro.props;
+const files = import.meta.glob<string>('../assets/loops/*.mp4', { eager: true, query: '?url', import: 'default' });
+const small = files[`../assets/loops/${id}.av1.mp4`];
+const plain = files[`../assets/loops/${id}.mp4`];
+if (!plain) throw new Error(`Missing loop: src/assets/loops/${id}.mp4`);
+const poster = await getImage({ src: still, format: 'webp', width: 1280, quality: 78 });
+---
+
+<video
+  class="loop"
+  data-loop
+  data-poster={poster.src}
+  width={still.width}
+  height={still.height}
+  muted
+  loop
+  playsinline
+  disablepictureinpicture
+  preload="none"
+  role="img"
+  aria-label={alt}
+>
+  {small && <source src={small} type={'video/mp4; codecs="av01.0.08M.10"'} />}
+  <source src={plain} type="video/mp4" />
+</video>
+<noscript><img src={poster.src} alt={alt} width={still.width} height={still.height} loading="lazy" /></noscript>

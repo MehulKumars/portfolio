@@ -25,16 +25,16 @@ export const links = {
 
 export const about = [
   'Most of my work is web apps in TypeScript, with NestJS, Next.js, PostgreSQL and Prisma, deployed on Google Cloud Run.',
-  "Lately I've been building AI tools for clients, and tools around AI itself. [skillaudit](https://github.com/MehulKumars/skillaudit) checks AI-agent skills for malware and prompt injection before you install them.",
-  "Outside client work I make small puzzle games as [Tiffin Games](https://tiffingames.com), and I'm building a horror game in Unreal Engine 5.",
+  'Lately I have been building AI tools for clients. In my own time I build open source: a place to learn to code, a search engine for your screenshots, a security scanner for AI‑agent skills.',
+  "I also make small puzzle games as [Tiffin Games](https://tiffingames.com), and I'm building a horror game in Unreal Engine 5.",
 ];
 
 export const now = {
-  label: 'November 2026',
-  datetime: '2026-11',
+  label: 'December 2026',
+  datetime: '2026-12',
   items: [
     'Building AI tools for clients.',
-    'Just released skillaudit 1.0.',
+    'Growing Platform Zero, a free place to learn to code.',
     'Making a horror game in Unreal Engine 5.',
   ],
 };
@@ -82,6 +82,91 @@ export const stack = [
   { group: 'Also', items: ['Python', 'Java', 'C++', 'Godot', 'Unreal Engine', 'Linux'] },
 ];
 
+// The projects with a film. Each one gets a big screen that plays a short silent loop; a click opens the whole film.
+// The loops are src/assets/loops/<id>.mp4 (and .av1.mp4), the still is <id>.jpg, the whole film is public/films/<id>.mp4.
+// `scene` is what the squares on both sides of the page draw while the project is on screen: see src/scripts/scenes.ts.
+export type Film = {
+  id: string;
+  name: string;
+  summary: string;
+  facts: [string, string][];
+  tags: string[];
+  live?: { text: string; href: string };
+  source: string;
+  length: string;
+  scene: string;
+  alt: string;
+};
+
+export const films: Film[] = [
+  {
+    id: 'platform-zero',
+    name: 'Platform Zero',
+    summary:
+      'Learn to build software by building it. Python, Go, C++ and React run inside the page, so there is nothing to install and no account to make.',
+    facts: [
+      ['Lessons', '226'],
+      ['Practice problems', '52'],
+      ['Projects', '48'],
+    ],
+    tags: ['TypeScript', 'React', 'WebAssembly'],
+    live: { text: 'Start learning', href: 'https://mehulkumars.github.io/platform-zero/' },
+    source: 'https://github.com/MehulKumars/platform-zero',
+    length: '1:18',
+    scene: 'sort',
+    alt: 'Lessons in Platform Zero being used: a search algorithm runs step by step, and a server is given more visitors than it can take.',
+  },
+  {
+    id: 'screenshelf',
+    name: 'Screenshelf',
+    summary:
+      'Find any screenshot by describing it. Search "shoes" and it finds the sneakers, even with a typo, even in Hinglish. Nothing leaves your phone.',
+    facts: [
+      ['Runs on', 'Android and iOS'],
+      ['Uploads', 'None'],
+      ['Account', 'None'],
+    ],
+    tags: ['React Native', 'Kotlin', 'Swift'],
+    source: 'https://github.com/MehulKumars/Screenshelf',
+    length: '0:48',
+    scene: 'shelf',
+    alt: 'Screenshelf finding screenshots for the words paisa, sneekers and flight.',
+  },
+  {
+    id: 'resume-templates',
+    name: 'Awesome Resume Templates',
+    summary:
+      'Resume websites you can throw, pop and knock over. Fill in one file and pick the one that looks like you.',
+    facts: [
+      ['Templates', '19'],
+      ['Files to fill in', '1'],
+      ['Price', 'Free'],
+    ],
+    tags: ['JavaScript', 'WebGL', 'CSS'],
+    live: { text: 'Try them all', href: 'https://mehulkumars.github.io/awesome-resume-templates/' },
+    source: 'https://github.com/MehulKumars/awesome-resume-templates',
+    length: '0:31',
+    scene: 'flips',
+    alt: 'A sea of identical resumes flips over into nineteen different websites, and some of them are played with.',
+  },
+  {
+    id: 'wearable-freedom',
+    name: 'Wearable Freedom',
+    summary:
+      "You're wearing earphones and a watch, and a call comes in. Android picks whichever connected last. This app lets you choose, without the maker's app.",
+    facts: [
+      ['Runs on', 'Android 12 and newer'],
+      ['Internet access', 'None'],
+      ['Status', 'Early test build'],
+    ],
+    tags: ['Kotlin', 'Jetpack Compose'],
+    source: 'https://github.com/MehulKumars/Wearable-Freedom',
+    length: '0:55',
+    scene: 'routes',
+    alt: 'Wearable Freedom: devices are dragged into order, and calls go to the first one.',
+  },
+];
+
 // `fit` says how the screenshot sits in its frame:
 // 'cover' fills it, 'zoom' shows the top-left of a large screenshot, 'phone' is for a tall phone screenshot.
 export type Project = {
@@ -94,6 +179,10 @@ export type Project = {
   alt: string;
   fit: 'cover' | 'zoom' | 'phone';
   focus?: string;
+  scene?: string;
+  // `loop` plays src/assets/loops/<loop>.mp4 in place of the still; `before` turns the still into a before-and-after slider
+  loop?: string;
+  before?: string;
 };
 
 export const featured = {
@@ -142,6 +231,34 @@ export const demo = {
 
 export const tools: Project[] = [
   {
+    name: 'Overheard',
+    year: '2026',
+    summary:
+      'See what people really say about something. One search across Reddit, YouTube, Hacker News and more, with every quote linked to its source. The engine is Rust and runs in your browser.',
+    tags: ['Rust', 'WebAssembly', 'JavaScript'],
+    href: 'https://mehulkumars.github.io/overheard/',
+    image: 'overheard.jpg',
+    alt: 'Overheard summing up what people complain about, then opening one conversation with its replies.',
+    fit: 'cover',
+    focus: 'center top',
+    scene: 'threads',
+    loop: 'overheard',
+  },
+  {
+    name: 'Boardlift',
+    year: '2026',
+    summary:
+      'Turns a lecture video into a PDF of everything that was on the board. Every slide once, the handwriting kept, the teacher gone.',
+    tags: ['Python', 'OpenCV', 'Windows'],
+    href: 'https://github.com/MehulKumars/boardlift',
+    image: 'boardlift-after.jpg',
+    before: 'boardlift-before.jpg',
+    alt: 'The page Boardlift made from the video, with nobody in front of it.',
+    fit: 'cover',
+    focus: 'center',
+    scene: 'chalk',
+  },
+  {
     name: 'TopBar',
     year: '2026',
     summary:
@@ -152,6 +269,7 @@ export const tools: Project[] = [
     alt: 'TopBar modules with their detail cards open: processor, graphics, memory, network and clock.',
     fit: 'cover',
     focus: 'left top',
+    scene: 'meters',
   },
   {
     name: 'Hyprland dotfiles',
@@ -164,10 +282,22 @@ export const tools: Project[] = [
     alt: 'A Hyprland desktop with a status bar along the top and an app launcher open in the middle.',
     fit: 'cover',
     focus: 'center top',
+    scene: 'petals',
   },
 ];
 
 export const games: Project[] = [
+  {
+    name: 'Sushi Loop',
+    year: '2026',
+    summary: 'Plates ride the belt one step every time you take one. Pack each bento with three of a kind.',
+    tags: ['Godot 4', 'Android'],
+    href: 'https://github.com/MehulKumars/sushi-loop',
+    image: 'sushi-screens.png',
+    alt: 'Screens from Sushi Loop: the title screen, two levels in play and the level list.',
+    fit: 'cover',
+    focus: 'left center',
+  },
   {
     name: 'Halves',
     year: '2026',

@@ -2,6 +2,8 @@
 // Everything here is an enhancement: with scripting off, all content is still visible.
 
 import { cells } from './cells';
+import { field } from './field';
+import { films } from './films';
 
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -230,8 +232,39 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   });
 }
 
-// The background field of squares.
+// The squares behind the page and in the contact panel, and the films.
+const canvas = document.querySelector<HTMLCanvasElement>('#field');
+const display = canvas ? field(canvas, calm) : { pause() {} };
 cells(calm);
+const reel = films(calm);
+
+// One button stops everything that moves by itself. The choice is remembered on this device.
+const motionButton = $('motion');
+let paused = false;
+function setMotion(off: boolean) {
+  paused = off;
+  root.classList.toggle('still', off);
+  motionButton?.setAttribute('aria-pressed', String(off));
+  display.pause(off);
+  reel.pause(off);
+}
+function switchMotion() {
+  setMotion(!paused);
+  try {
+    localStorage.setItem('motion', paused ? 'off' : 'on');
+  } catch {
+    // the choice still holds for this visit
+  }
+}
+if (calm) motionButton?.remove(); // nothing moves by itself, so there is nothing to stop
+else {
+  motionButton?.addEventListener('click', switchMotion);
+  try {
+    if (localStorage.getItem('motion') === 'off') setMotion(true);
+  } catch {
+    // no stored choice to read
+  }
+}
 
 // The contribution total counts up while the chart fills in.
 const counter = document.querySelector<HTMLElement>('[data-count]');
@@ -325,6 +358,7 @@ const findKey = $('find-key');
 if (findKey && /Mac|iPhone|iPad/.test(navigator.platform)) findKey.textContent = '⌘K';
 
 if (palette && query) {
+  if (calm) $('do-motion')?.remove();
   const options = [...palette.querySelectorAll<HTMLElement>('[role="option"]')];
   let picked = 0;
   const shown = () => options.filter((option) => !option.hidden);
@@ -355,6 +389,7 @@ if (palette && query) {
     if (go) location.hash = go;
     else if (open) window.open(open, '_blank', 'noopener');
     else if (option.dataset.do === 'theme') switchTheme();
+    else if (option.dataset.do === 'motion') switchMotion();
     else if (option.dataset.do === 'copy' && value) copy(value, option.dataset.said);
   };
   const show = () => {

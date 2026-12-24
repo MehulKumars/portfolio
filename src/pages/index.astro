@@ -5,18 +5,14 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Sprite from '../components/Sprite.astro';
 import Terminal from '../components/Terminal.astro';
+import Loop from '../components/Loop.astro';
+import Card from '../components/Card.astro';
 import { brandColour } from '../components/icons';
-import { site, links, about, now, experience, education, stack, featured, tools, games, contact } from '../data/site';
-import type { Project } from '../data/site';
+import { site, links, about, now, experience, education, stack, films, featured, tools, games, contact } from '../data/site';
 import activity from '../data/github.json';
 
-// Every image in src/assets is available by file name.
-const images = import.meta.glob<{ default: ImageMetadata }>('../assets/*.{png,jpg,jpeg,webp,avif}', { eager: true });
-const image = (file: string) => {
-  const hit = images[`../assets/${file}`];
-  if (!hit) throw new Error(`Missing image: src/assets/${file}`);
-  return hit.default;
-};
+import { images, widths, image } from '../components/images';
+
 // A file named portrait.jpg (or .png, .webp, .avif) in src/assets is the photo. Without one, the initials show.
 const portrait = Object.entries(images).find(([path]) => /\/portrait\.[a-z]+$/i.test(path))?.[1].default;
 
@@ -27,30 +23,17 @@ const rich = (text: string) =>
     return link ? { text: link[1], href: link[2] } : { text: part, href: '' };
   });
 
-// Never ask for an image wider than the original.
-const widths = (meta: ImageMetadata, wanted: number[]) => {
-  const fits = wanted.filter((w) => w <= meta.width);
-  return fits.length === wanted.length ? fits : [...fits, meta.width];
-};
-const shot = {
-  zoom: { widths: [960, 1440, 1920], sizes: '(min-width: 920px) 1200px, 190vw' },
-  wide: { widths: [640, 960, 1280], sizes: '(min-width: 760px) 540px, 100vw' },
-  small: { widths: [480, 720, 960], sizes: '(min-width: 760px) 350px, 100vw' },
-  phone: { widths: [240, 360, 480], sizes: '(min-width: 760px) 160px, 44vw' },
-};
-// Screenshots keep a sharp fallback file; photos keep a small one.
-const fallback = (meta: ImageMetadata) => (meta.format === 'png' ? 'png' : 'jpg');
-const frame = (p: Project, size: 'wide' | 'small') => (p.fit === 'zoom' ? shot.zoom : p.fit === 'phone' ? shot.phone : shot[size]);
-
 // GitHub activity: the last 24 weeks, a column per week, Sunday at the top.
 const WEEKS = 24;
+const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 11 ? 3 : 4);
 const DAY = 864e5;
 const first = Date.parse(`${activity.from}T00:00:00Z`);
 const days = activity.counts.map((count: number, i: number) => ({ count, date: new Date(first + i * DAY) }));
 const allWeeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, w) => days.slice(w * 7, w * 7 + 7));
 const weeks = allWeeks.slice(-WEEKS);
+// The same numbers, from 0 to 4 per day, for the squares behind the page.
+const yearLevels = days.slice(0, Math.floor(days.length / 7) * 7).map((d) => level(d.count)).join('');
 const total = weeks.flat().reduce((sum, d) => sum + d.count, 0);
-const level = (n: number) => (n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 11 ? 3 : 4);
 const monthLabel = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' });
 const months = weeks
   .map((week, i) => ({ i, name: monthLabel(week[0].date), month: week[0].date.getUTCMonth() }))
@@ -71,9 +54,9 @@ const reach = [
 ].filter(Boolean) as Way[];
 
 const menu = [
+  { label: 'Work', href: '#projects' },
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ];
 const tints = ['amber', 'blue', 'green', 'rose'];
@@ -120,6 +103,10 @@ const year = new Date().getFullYear();
           <span>Search</span>
           <kbd id="find-key">Ctrl K</kbd>
         </button>
+        <button class="chip square" id="motion" type="button" aria-label="Pause the moving background and films" aria-pressed="false">
+          <Icon name="pause" size={14} class="on" />
+          <Icon name="play" size={14} class="off" />
+        </button>
         <button class="chip square" id="theme" type="button" aria-label="Switch theme">
           <Icon name="sun" class="sun" />
           <Icon name="moon" class="moon" />
@@ -128,11 +115,11 @@ const year = new Date().getFullYear();
     </div>
   </header>
 
-  <div class="backdrop" aria-hidden="true"><canvas class="cells" data-cells="lit"></canvas></div>
+  <canvas class="display" id="field" data-year={yearLevels} aria-hidden="true"></canvas>
+  <div class="lights" aria-hidden="true"></div>
 
   <main id="main">
-    <div class="wrap grid">
-      <div class="col left">
+    <div class="wrap grid top" data-scene="year">
       <section class="intro" id="hello" data-spy>
         <div class="id" style="--i:0">
           <span class="avatar">
@@ -165,40 +152,8 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
-        <section id="about" data-spy>
-          <h2 class="title" data-draw>About</h2>
-          <div class="prose">
-            {about.map((p) => <p>{rich(p).map((part) => (part.href ? <a href={part.href} rel="noopener">{part.text}</a> : part.text))}</p>)}
-          </div>
-        </section>
 
-        <section id="experience" data-spy>
-          <h2 class="title" data-draw>Experience</h2>
-          <div class="rows">
-            {
-              experience.map((job, i) => (
-                <details class="row" name="experience" open={i === 0}>
-                  <summary>
-                    <span class="tile" data-tint={tints[i % tints.length]} aria-hidden="true">{job.org[0]}</span>
-                    <span class="what">
-                      <b>{job.org}</b>
-                      <span>{job.role}</span>
-                    </span>
-                    <span class="when">{job.period}</span>
-                    <Icon name="chevron" class="chev" />
-                  </summary>
-                  <div class="more">
-                    <p>{job.detail}</p>
-                    {job.href && <a href={job.href} rel="noopener">{job.href.replace(/^https?:\/\//, '')}<Icon name="arrow" size={13} /></a>}
-                  </div>
-                </details>
-              ))
-            }
-          </div>
-        </section>
-      </div>
-
-      <aside class="col right" aria-label="At a glance">
+      <aside class="right" aria-label="At a glance">
         <section class="panel glow now" style="--i:4">
           <div class="head">
             <h2>Now</h2>
@@ -236,7 +191,110 @@ const year = new Date().getFullYear();
           </div>
         </section>
 
-        <section class="panel glow education" style="--i:6">
+
+      </aside>
+    </div>
+
+    <section class="wrap projects" id="projects" data-spy>
+      <div class="title" data-draw>
+        <h2>Work</h2>
+        {links.github && <a href={`${links.github}?tab=repositories`} rel="noopener">All on GitHub<Icon name="arrow" size={13} /></a>}
+      </div>
+
+      <div class="stage">
+        {
+          films.map((film, i) => (
+            <article class="case" data-scene={film.scene} style={`--n:${i}`}>
+              <div class="big" data-screen>
+                <Loop id={film.id} alt={film.alt} still={image(`loops/${film.id}.jpg`)} />
+                <canvas class="veil" aria-hidden="true"></canvas>
+                <a class="watch" href={`${import.meta.env.BASE_URL}films/${film.id}.mp4`} data-film={film.name}>
+                  <Icon name="play" size={13} />
+                  <b>Watch the film</b><span>{film.length}</span>
+                </a>
+              </div>
+              <div class="words">
+                <div>
+                  <h3>{film.name}</h3>
+                  <p>{film.summary}</p>
+                  <ul class="tags">{film.tags.map((t) => <li>{t}</li>)}</ul>
+                </div>
+                <div class="side">
+                  <dl class="facts">
+                    {film.facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+                  </dl>
+                  <div class="go">
+                    {film.live && <a class="btn primary" href={film.live.href} rel="noopener">{film.live.text}</a>}
+                    <a class="btn" href={film.source} rel="noopener"><Icon name="GitHub" />Source</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <h3 class="sub">More tools</h3>
+      <article class="card featured glow" data-reveal data-scene="scan">
+        <div class="body">
+          <h3><a href={featured.href} rel="noopener">{featured.name}<Icon name="arrow" /></a></h3>
+          <p>{featured.summary}</p>
+          <dl class="facts">
+            {featured.facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <ul class="tags">{featured.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <Terminal />
+      </article>
+
+      <div class="cards two">
+        {tools.map((p, i) => <Card project={p} i={i % 2} size="wide" />)}
+      </div>
+
+      <div data-scene="belt">
+        <h3 class="sub">Games, on the side</h3>
+        <div class="cards four">
+          {games.map((p, i) => <Card project={p} i={i} size="small" />)}
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap grid story" data-scene="year">
+      <div class="left">
+        <section id="about" data-spy>
+          <h2 class="title" data-draw>About</h2>
+          <div class="prose">
+            {about.map((p) => <p>{rich(p).map((part) => (part.href ? <a href={part.href} rel="noopener">{part.text}</a> : part.text))}</p>)}
+          </div>
+        </section>
+
+        <section id="experience" data-spy>
+          <h2 class="title" data-draw>Experience</h2>
+          <div class="rows">
+            {
+              experience.map((job, i) => (
+                <details class="row" name="experience" open={i === 0}>
+                  <summary>
+                    <span class="tile" data-tint={tints[i % tints.length]} aria-hidden="true">{job.org[0]}</span>
+                    <span class="what">
+                      <b>{job.org}</b>
+                      <span>{job.role}</span>
+                    </span>
+                    <span class="when">{job.period}</span>
+                    <Icon name="chevron" class="chev" />
+                  </summary>
+                  <div class="more">
+                    <p>{job.detail}</p>
+                    {job.href && <a href={job.href} rel="noopener">{job.href.replace(/^https?:\/\//, '')}<Icon name="arrow" size={13} /></a>}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+      <aside class="right" aria-label="Education and stack">
+        <section class="panel glow education" data-reveal>
           <div class="head"><h2>Education</h2></div>
           {
             education.map((school) => (
@@ -252,7 +310,7 @@ const year = new Date().getFullYear();
           }
         </section>
 
-        <section class="panel glow stack" style="--i:7">
+        <section class="panel glow stack" data-reveal>
           <div class="head"><h2>Stack</h2></div>
           {
             stack.map((set) => (
@@ -273,78 +331,7 @@ const year = new Date().getFullYear();
       </aside>
     </div>
 
-    <section class="wrap projects" id="projects" data-spy>
-      <div class="title" data-draw>
-        <h2>Projects</h2>
-        {links.github && <a href={`${links.github}?tab=repositories`} rel="noopener">All on GitHub<Icon name="arrow" size={13} /></a>}
-      </div>
-
-      <article class="card featured glow" data-reveal>
-        <div class="body">
-          <p class="year">{featured.year}</p>
-          <h3><a href={featured.href} rel="noopener">{featured.name}<Icon name="arrow" /></a></h3>
-          <p>{featured.summary}</p>
-          <dl class="facts">
-            {featured.facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
-          </dl>
-          <ul class="tags">{featured.tags.map((t) => <li>{t}</li>)}</ul>
-        </div>
-        <Terminal />
-      </article>
-
-      <div class="cards two">
-        {
-          tools.map((p, i) => (
-            <article class="card glow" data-reveal data-tilt style={`--i:${i}`}>
-              <figure class:list={['shot', p.fit]} style={p.focus ? `--focus:${p.focus}` : undefined}>
-                <Picture
-                  src={image(p.image)}
-                  fallbackFormat={fallback(image(p.image))}
-                  alt={p.alt}
-                  formats={['avif', 'webp']}
-                  widths={widths(image(p.image), frame(p, 'wide').widths)}
-                  sizes={frame(p, 'wide').sizes}
-                  loading="lazy"
-                />
-              </figure>
-              <div class="body">
-                <h3><a href={p.href} rel="noopener">{p.name}<Icon name="arrow" /></a></h3>
-                <p>{p.summary}</p>
-                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-
-      <p class="sub">Games, on the side</p>
-      <div class="cards three">
-        {
-          games.map((p, i) => (
-            <article class="card glow" data-reveal data-tilt style={`--i:${i}`}>
-              <figure class:list={['shot', p.fit]} style={p.focus ? `--focus:${p.focus}` : undefined}>
-                <Picture
-                  src={image(p.image)}
-                  fallbackFormat={fallback(image(p.image))}
-                  alt={p.alt}
-                  formats={['avif', 'webp']}
-                  widths={widths(image(p.image), frame(p, 'small').widths)}
-                  sizes={frame(p, 'small').sizes}
-                  loading="lazy"
-                />
-              </figure>
-              <div class="body">
-                <h3><a href={p.href} rel="noopener">{p.name}<Icon name="arrow" /></a></h3>
-                <p>{p.summary}</p>
-                <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="wrap" id="contact" data-spy>
+    <section class="wrap" id="contact" data-spy data-scene="hello">
       <div class="panel reach glow" data-reveal>
         <canvas class="cells" data-cells aria-hidden="true"></canvas>
         <div class="say">
@@ -403,6 +390,14 @@ const year = new Date().getFullYear();
   <div class="tip" id="tip" role="presentation"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <dialog class="theatre" id="theatre" aria-label="Film">
+    <video controls playsinline preload="none"></video>
+    <div class="under">
+      <p id="film-name"></p>
+      <button class="btn" type="button" id="film-close">Close</button>
+    </div>
+  </dialog>
+
   <dialog class="palette" id="palette" aria-label="Search this site">
     <div class="field">
       <Icon name="search" size={18} />
@@ -442,7 +437,7 @@ const year = new Date().getFullYear();
         )
       }
       {
-        [featured, ...tools, ...games].map((p, i) => (
+        [...films.map((f) => ({ name: f.name, href: f.live?.href ?? f.source })), featured, ...tools, ...games].map((p, i) => (
           <li role="option" id={`project-${i}`} aria-selected="false" data-open={p.href}>
             <Icon name="arrow" /><span>{p.name}</span><small>Project</small>
           </li>
@@ -455,6 +450,9 @@ const year = new Date().getFullYear();
           </li>
         )
       }
+      <li role="option" id="do-motion" aria-selected="false" data-do="motion">
+        <Icon name="pause" /><span>Pause or play motion</span><small>Action</small>
+      </li>
       <li role="option" id="do-theme" aria-selected="false" data-do="theme">
         <Icon name="sun" /><span>Switch theme</span><small>Action</small>
       </li>

@@ -1,5 +1,4 @@
-// The background: a quiet field of squares, the same shape as the activity chart.
-// Behind the first screen the field is lit from the top right; in the contact panel it is evenly faint.
+// The contact panel's own small field of squares, evenly faint. The one behind the page is field.ts.
 // Squares light up under the pointer, a click sends a ring through them, and now and then one lights by itself.
 // It draws only while it is on screen and something is lit; otherwise it sleeps.
 
@@ -51,26 +50,9 @@ function field(canvas: HTMLCanvasElement, calm: boolean) {
     base.height = canvas.height;
     const to = base.getContext('2d')!;
     to.setTransform(scale, 0, 0, scale, 0, 0);
-    // The field behind the first screen (data-cells="lit") is brightest and warmest near the top right, where
-    // the page's warm light is, and falls away from there. Any other field is evenly faint.
-    const lit = canvas.dataset.cells === 'lit';
-    const span = Math.max(width * 0.62, 420);
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        let near = 0;
-        if (lit) {
-          const away = Math.hypot(left + col * PITCH + SIZE / 2 - width * 0.82, row * PITCH + SIZE / 2) / span;
-          near = Math.max(0, 1 - away) ** 1.6;
-        }
-        to.fillStyle = style.color;
-        to.globalAlpha = lit ? 0.02 + 0.05 * near : 0.05;
-        square(to, col, row);
-        if (near < 0.05) continue;
-        to.fillStyle = glow;
-        to.globalAlpha = 0.07 * near;
-        square(to, col, row);
-      }
-    }
+    to.fillStyle = style.color;
+    to.globalAlpha = 0.05;
+    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) square(to, col, row);
   };
 
   const draw = () => {

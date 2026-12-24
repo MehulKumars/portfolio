@@ -79,5 +79,7 @@ export const ui: Record<string, string> = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   section: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="2.5"/>',
   top: '<path d="m5 12 7-7 7 7M12 19V5"/>',
 };

@@ -46,6 +46,7 @@
   --display: 'Fraunces', 'Fraunces fallback', Georgia, 'Times New Roman', serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --bar: 52px;
+  --wide: 1080px; /* the content. What is left of the window on both sides belongs to the squares */
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -80,7 +81,8 @@ b { font-weight: 600; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .icon { flex: none; }
 
-.wrap { width: min(100% - 48px, 1080px); margin-inline: auto; }
+.wrap { width: min(100% - 48px, var(--wide)); margin-inline: auto; }
+@media (min-width: 1700px) and (min-height: 900px) { :root { --wide: 1200px; } }
 
 .skip {
   position: fixed; left: 16px; top: 10px; z-index: 50;
@@ -150,6 +152,9 @@ kbd {
 .live { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 .live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--gold); }
 
+#motion .off, .still #motion .on { display: none; }
+.still #motion .off { display: block; }
+
 /* sun in the dark theme, moon in the light one: the icon shows what a click gives you */
 #theme .icon { position: absolute; transition: transform 0.5s var(--ease), opacity 0.25s; }
 :root[data-theme='dark'] #theme .moon, :root[data-theme='light'] #theme .sun { opacity: 0; transform: rotate(90deg) scale(0.4); }
@@ -177,9 +182,12 @@ kbd {
 
 /* ------------------------------ background ------------------------------ */
 
-/* Behind the first screen: a warm light from the top right, a cool one from the left, and a field of
-   squares drawn by src/scripts/cells.ts that is brightest where the warm light falls. It all fades out downwards. */
-.backdrop {
+/* The display of squares behind the whole page, drawn by src/scripts/field.ts. `color` is the resting square and
+   `caret-color` the lit one: the script reads both, so they follow the theme. */
+.display { position: fixed; left: 0; top: 0; z-index: -1; width: 100%; pointer-events: none; color: var(--text); caret-color: var(--gold); }
+
+/* Behind the first screen: a warm light from the top right and a cool one from the left. */
+.lights {
   position: absolute; left: 0; right: 0; top: 0; height: 760px; z-index: -1; pointer-events: none;
   background:
     radial-gradient(46% 60% at 82% 0%, var(--dawn), transparent 72%),
@@ -187,13 +195,14 @@ kbd {
   -webkit-mask-image: linear-gradient(#000 18%, transparent 96%);
   mask-image: linear-gradient(#000 18%, transparent 96%);
 }
-/* `color` is the resting square, `caret-color` the lit one: the script reads both, so they follow the theme */
 .cells { display: block; width: 100%; height: 100%; pointer-events: none; color: var(--text); caret-color: var(--gold); }
 
 /* ------------------------------ layout ------------------------------ */
 
-/* two columns that each flow at their own pace: the story on the left, the facts on the right */
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 352px; column-gap: 64px; align-items: start; padding-top: 64px; }
+/* two columns that each flow at their own pace: the words on the left, the facts on the right */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 352px; column-gap: 64px; align-items: start; }
+.top { padding-top: 64px; }
+.story { margin-top: 104px; }
 .left { display: grid; gap: 56px; }
 .right { display: grid; gap: 16px; }
 
@@ -367,13 +376,72 @@ h1 {
 .chips li:hover { border-color: var(--line-2); translate: 0 -1px; }
 .chips li:hover .icon { color: var(--brand, var(--text)); }
 
-/* ------------------------------ projects ------------------------------ */
+/* ------------------------------ the films ------------------------------ */
 
-.projects { margin-top: 88px; }
+.projects { margin-top: 72px; }
+
+.case {
+  position: relative; display: flex; flex-direction: column; overflow: clip;
+  border: 1px solid var(--line-2); border-radius: 22px; background: var(--panel);
+  box-shadow: inset 0 1px 0 var(--edge), 0 40px 80px -50px var(--shadow);
+}
+.case + .case { margin-top: 28px; }
+.big { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--raise); }
+.loop { display: block; width: 100%; height: 100%; object-fit: cover; }
+.veil { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; color: var(--raise); caret-color: var(--gold); }
+
+.watch {
+  position: absolute; right: 18px; bottom: 18px;
+  height: 40px; padding: 0 16px 0 14px; display: inline-flex; align-items: center; gap: 9px;
+  border-radius: 12px; background: rgb(13 14 27 / 0.86); color: #f2efe8; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  transition: background 0.2s, color 0.2s, transform 0.3s var(--ease);
+}
+.watch span { font-weight: 500; opacity: 0.72; font-variant-numeric: tabular-nums; }
+.watch::after { content: ''; position: absolute; right: -18px; bottom: -18px; width: 1400px; height: 800px; } /* the whole screen can be clicked */
+.watch:active { transform: scale(0.97); }
+.watch:focus-visible { outline-color: #f7b13c; }
+@media (hover: hover) {
+  .big:hover .watch { background: var(--gold); color: var(--on-gold); }
+}
+
+.words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 20px 64px; padding: 24px 28px 26px; }
+.words h3 { font: 500 1.75rem/1.15 var(--display); letter-spacing: -0.018em; }
+.words p { margin-top: 8px; color: var(--copy); text-wrap: pretty; }
+.words .side { display: grid; gap: 16px; align-content: start; }
+.words .facts { grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 4px 0 0; padding: 0; border: 0; }
+.words .go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.words .tags { margin: 14px 0 0; padding: 0; }
+
+/* On a window tall enough for a whole card, the cards stick below the bar and pile up. --p goes from 0 to 1 as
+   the next card slides over this one (src/scripts/films.ts). */
+@media (min-width: 961px) and (min-height: 760px) {
+  .motion .case { position: sticky; top: calc(var(--bar) + 14px + var(--n) * 9px); transform: scale(calc(1 - var(--p, 0) * 0.05)); transform-origin: 50% 0; }
+  .motion .case::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--bg); opacity: calc(var(--p, 0) * 0.62); pointer-events: none; }
+  .motion .big { aspect-ratio: auto; height: min(var(--wide) * 9 / 16, 100svh - var(--bar) - 212px); }
+  .motion .case + .case { margin-top: 48px; }
+}
+
+.theatre {
+  width: min(100vw - 32px, (100svh - 120px) * 16 / 9, 1600px); max-width: none; margin: auto; padding: 0;
+  border: 0; background: none; color: #f2efe8; overflow: visible;
+}
+.theatre video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; }
+.theatre .under { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; }
+.theatre p { font: 500 1.25rem/1.3 var(--display); }
+.theatre .btn { background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.22); box-shadow: none; }
+.theatre::backdrop { background: rgb(6 7 16 / 0.93); }
+html:has(.theatre[open]) { overflow: hidden; scrollbar-gutter: stable; }
+::view-transition-group(film) { animation-duration: 0.5s; animation-timing-function: var(--ease); z-index: 2; }
+::view-transition-old(film), ::view-transition-new(film) { width: 100%; height: 100%; object-fit: cover; }
+
+/* ------------------------------ the other projects ------------------------------ */
+
 .cards { display: grid; gap: 16px; margin-top: 16px; }
 .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sub { margin: 40px 0 0; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sub { margin: 72px 0 0; font: 500 1.5rem/1.25 var(--display); letter-spacing: -0.012em; }
+.sub + .card { margin-top: 16px; }
 
 .card {
   position: relative; display: flex; flex-direction: column;
@@ -388,6 +456,15 @@ h1 {
 }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center); transition: transform 0.9s var(--ease); }
 .card:hover .shot img { transform: scale(1.035); }
+
+/* before and after: --x is where the line is */
+.wipe { position: relative; --x: 50%; touch-action: pan-y; }
+.wipe .was { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
+.wipe .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--gold); }
+.wipe .handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; translate: -50% -50%; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1404' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.wipe input { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.wipe:has(input:focus-visible) .handle::after { outline: 2px solid var(--text); outline-offset: 2px; }
+.card:hover .shot.wipe img { transform: none; }
 
 /* a large screenshot shown from its top-left corner; it drifts a little on hover */
 .shot.zoom { position: relative; }
@@ -454,7 +531,7 @@ h1 {
 
 /* ------------------------------ contact ------------------------------ */
 
-#contact { margin-top: 88px; }
+#contact { margin-top: 104px; }
 .reach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 40px; border-radius: 20px; }
 .reach > * { position: relative; z-index: 1; }
 .reach > .cells {
@@ -519,13 +596,12 @@ h1 {
 @keyframes line { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes drift { to { transform: translateY(150px); } }
 
 @media (prefers-reduced-motion: no-preference) {
   /* arriving: the bar drops in, the intro and the first two panels follow in order, then the chart fills */
   .bar { animation: drop 0.7s var(--ease) both; }
   /* the headline and the line under it are there from the first frame; the things around them arrive */
-  .intro > .id, .intro > .actions, .right > * { animation: rise 0.8s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+  .intro > .id, .intro > .actions, .top .right > * { animation: rise 0.8s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
   .heat i { animation: cell 0.5s var(--ease) both; animation-delay: calc(var(--w) * 22ms + var(--d, 0) * 14ms + 620ms); }
   .heat i:nth-child(2) { --d: 1; }
   .heat i:nth-child(3) { --d: 2; }
@@ -534,7 +610,7 @@ h1 {
   .heat i:nth-child(6) { --d: 5; }
   .heat i:nth-child(7) { --d: 6; }
 
-  .live::after, .now li:first-child::after { animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  html:not(.still) :is(.live, .now li:first-child)::after { animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
   /* further down, things settle in once as they are reached (only when scripting is on) */
   .motion [data-reveal] {
@@ -570,12 +646,6 @@ h1 {
   }
   /* kept in its own rule: the minifier otherwise folds the timeline into the shorthand above, which browsers reject */
   header.bar::after { animation-timeline: scroll(root block); }
-
-  /* the lights and squares behind the first screen fall behind a little as the page scrolls */
-  @media (prefers-reduced-motion: no-preference) {
-    .backdrop { animation: drift linear both; }
-    div.backdrop { animation-timeline: scroll(root block); animation-range: 0px 760px; }
-  }
 }
 
 /* the theme switch opens outwards from the button */
@@ -590,17 +660,12 @@ h1 {
 /* ------------------------------ smaller screens ------------------------------ */
 
 @media (max-width: 960px) {
-  /* one flow again: intro, now, activity, about, experience, education, stack */
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; padding-top: 40px; }
-  .col { display: contents; }
-  .intro { order: 1; margin-bottom: 24px; }
-  .now { order: 2; }
-  .activity { order: 3; }
-  #about { order: 4; margin-top: 32px; }
-  #experience { order: 5; margin-block: 24px; }
-  .education { order: 6; }
-  .stack { order: 7; }
-  .intro, #about, #experience { grid-column: 1 / -1; }
+  /* one flow: the words first, then the facts two by two */
+  .grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .top { padding-top: 40px; }
+  .right { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .words { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .words .facts { justify-content: start; column-gap: 32px; }
   .tabs { display: none; }
   .bar .wrap { grid-template-columns: 1fr auto; }
   .mods { grid-column: 2; }
@@ -608,10 +673,19 @@ h1 {
   .featured .body { flex: none; padding: 20px; }
   .featured .term { border-left: 0; border-bottom: 1px solid var(--line); border-radius: 17px 17px 0 0; }
   .reach { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px; }
-  .projects, #contact { margin-top: 64px; }
+  .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projects { margin-top: 56px; }
+  .story, #contact { margin-top: 72px; }
 }
 @media (max-width: 760px) {
-  .grid, .cards.two, .cards.three { grid-template-columns: minmax(0, 1fr); }
+  .right, .cards.two { grid-template-columns: minmax(0, 1fr); }
+  .case { border-radius: 18px; }
+  .watch { right: 12px; bottom: 12px; height: 36px; padding: 0 12px; font-size: 0.8125rem; }
+  .watch::after { right: -12px; bottom: -12px; }
+  /* the words stay for screen readers; the small screen keeps its picture */
+  .watch b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .words h3 { font-size: 1.5rem; }
+  .sub { margin-top: 56px; }
   /* the word stays for screen readers; only the icon is drawn */
   .find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .find kbd { display: none; }
@@ -622,6 +696,8 @@ h1 {
   .palette { margin-top: 10vh; }
 }
 @media (max-width: 480px) {
+  .cards.four { grid-template-columns: minmax(0, 1fr); }
+  .words .facts { grid-template-columns: repeat(2, auto); }
   .wrap { width: calc(100% - 32px); }
   .me > span:last-child { display: none; }
   .btn { padding: 0 14px; }
