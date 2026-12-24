@@ -23,6 +23,7 @@ Everything is in `src/data/site.ts`: the intro, the stack, the projects, the gam
 
 - **A project:** add an entry to `projects`. It needs `src/assets/loops/<id>.mp4`, a silent loop of about ten seconds (1280 by 720), and a still, `<id>.jpg`. An `<id>.av1.mp4` beside it is used where the browser can play it. For a whole film with sound, put it in `public/films/<id>.mp4` and set `length`. The first project runs across the page (its loop is 1920 wide), the rest stand two to a row.
 - **A small game:** the same, in `games`, with a loop 480 wide and 986 tall.
+- **The big game:** `horror`, with its picture in `src/assets/my-sins.jpg`.
 - **The photo:** replace `src/assets/portrait.jpg`. The icons in `public/` are made from it.
 - **The sharing picture:** `public/og.png` is a screenshot of `scripts/og.html`.
 

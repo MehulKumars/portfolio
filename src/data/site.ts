@@ -4,11 +4,10 @@
 export const site = {
   name: 'Mehul Kumar',
   role: 'Full-stack developer',
-  city: 'New Delhi',
   headline:
-    "I’m a full-stack developer in New Delhi. I build web apps, AI tools and automations for startups, and games on the side in Unreal and Unity.",
+    'I’m a full-stack developer. I build web apps, AI tools and automations, and games on the side in Unreal and Unity.',
   description:
-    'Mehul Kumar is a full-stack developer in New Delhi. He builds web apps, AI tools and automations for startups, and open source like Platform Zero and Screenshelf.',
+    'Mehul Kumar is a full-stack developer who builds web apps, AI tools, automations and games. Available for full-time remote roles, contract work and game commissions.',
 };
 
 // Leave a link empty ('') and it is not shown.
@@ -22,8 +21,8 @@ export const links = {
 };
 
 export const about = [
-  'At Cynthius Studios I work on the whole product, mostly in TypeScript with NestJS, Next.js, PostgreSQL and Prisma, on Google Cloud Run. I also build AI tools and automations for clients of my own.',
-  'Right now I’m building a survival horror game inspired by A Christmas Carol. I also make open source, and small puzzle games as [Tiffin Games](https://tiffingames.com).',
+  'I’m available for full-time remote roles, contract work and collaborations. I work on the whole product, from the first screen to the database and the launch.',
+  'I also take commissions for games. If the idea is right, I’ll help you turn it into something people can play. [Tell me about it](#contact).',
 ];
 
 // `period` is shown beside the entry, e.g. '2025 – now'. Leave it empty ('') and nothing is shown.
@@ -34,15 +33,15 @@ export const experience = [
     period: '',
     href: '',
     detail:
-      'Web apps from start to finish: interface, API, database and deployment.',
+      'Web apps in TypeScript, with Next.js, NestJS, PostgreSQL and Prisma, on Google Cloud Run.',
   },
   {
     org: 'Independent',
-    role: 'AI tools and automations for clients',
+    role: 'AI tools and automations for startups',
     period: '',
     href: '',
     detail:
-      'Built around language models, for startups, from the first working version to launch.',
+      'Built around language models, from the first working version to launch.',
   },
   {
     org: 'Tiffin Games',
@@ -50,7 +49,7 @@ export const experience = [
     period: '',
     href: 'https://tiffingames.com',
     detail:
-      'Android games made in Godot 4, browser games at games.tiffingames.com, and a daily puzzle for Reddit.',
+      'For Android, the browser and Reddit.',
   },
 ];
 
@@ -178,6 +177,16 @@ export const projects: Project[] = [
   },
 ];
 
+// The big one. A picture across the whole page, above the small games: src/assets/my-sins.jpg
+export const horror = {
+  name: 'My Sins',
+  tags: ['Unreal Engine 5'],
+  summary:
+    'A realistic survival horror game built around a strong story, inspired by A Christmas Carol, with new mechanics. Made with a small team.',
+  news: 'An in-game shot, and all I can show for now. Planned for January 2027.',
+  alt: 'In the game: a dim hospital office at night, with a leather sofa under the window, a heavy steel door and a desk in the foreground.',
+};
+
 // The small games. Each one plays on its own phone: src/assets/loops/<id>.mp4, 480 wide, recorded from the game itself.
 export type Game = { id: string; name: string; summary: string; tags: string[]; href: string; alt: string };
 
@@ -217,5 +226,6 @@ export const games: Game[] = [
 ];
 
 export const contact = {
-  text: 'Have something to build? Tell me what you have in mind.',
+  text: 'Hiring, or have an idea worth building? Let’s talk.',
+  available: 'Full-time remote, contract, collaboration, game commissions',
 };

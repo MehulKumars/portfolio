@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import Loop from '../components/Loop.astro';
 import Rich from '../components/Rich.astro';
 import portrait from '../assets/portrait.jpg';
-import { site, links, about, experience, education, stack, projects, games, contact } from '../data/site';
+import sins from '../assets/my-sins.jpg';
+import { site, links, about, experience, education, stack, projects, horror, games, contact } from '../data/site';
 
 const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
 ---
@@ -71,6 +72,16 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
       <div class="head">
         <h2>Games</h2>
       </div>
+      <article class="piece wide">
+        <div class="screen">
+          <Picture src={sins} alt={horror.alt} formats={['avif', 'webp']} widths={[480, 828, 1200, sins.width]} sizes="(min-width: 1760px) 1680px, 96vw" quality={72} />
+        </div>
+        <div class="caption">
+          <header><h3>{horror.name}</h3><span class="note">{horror.tags.join(', ')}</span></header>
+          <p>{horror.summary}</p>
+          <p class="note">{horror.news}</p>
+        </div>
+      </article>
       {
         games.map((g) => (
           <article class="piece">
@@ -115,6 +126,7 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
     <section class="half" id="contact">
       <h2>{contact.text}</h2>
       <dl class="list">
+        <div><dt>Available for</dt><dd>{contact.available}</dd></div>
         {links.email && <div><dt>Email</dt><dd><a href={`mailto:${links.email}`}>{links.email}</a></dd></div>}
         {links.linkedin && <div><dt>LinkedIn</dt><dd><a href={links.linkedin} rel="me noopener">{links.linkedin.split('/').pop()}</a></dd></div>}
         {links.github && <div><dt>GitHub</dt><dd><a href={links.github} rel="me noopener">{links.github.split('/').pop()}</a></dd></div>}
