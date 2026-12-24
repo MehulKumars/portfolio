@@ -310,13 +310,13 @@ export const games: Project[] = [
     focus: 'left center',
   },
   {
-    name: 'Jarful',
+    name: 'Label Hunt',
     year: '2026',
     summary: 'A word game: sort the cards into jars by a category you have to work out.',
     tags: ['Godot 4', 'Android'],
     href: 'https://github.com/MehulKumars/Label-Hunt',
     image: 'jarful-board.png',
-    alt: 'The Jarful board on a phone, with word cards waiting to be sorted into jars.',
+    alt: 'The Label Hunt board on a phone, with word cards waiting to be sorted into jars.',
     fit: 'phone',
   },
   {

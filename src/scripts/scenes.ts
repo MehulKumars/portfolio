@@ -215,18 +215,30 @@ const meters: Scene = {
 };
 
 // Hyprland dotfiles: petals from the wallpaper.
+let drift = new Float32Array(0);
 const petals: Scene = {
-  at(u, row, side, t, { wide, tall }) {
-    let level = 0;
+  step(t, { wide, tall }) {
+    if (drift.length !== wide * tall * 2) drift = new Float32Array(wide * tall * 2);
+    drift.fill(0);
     const many = Math.max(8, Math.round(wide * 1.3));
-    for (let i = 0; i < many; i++) {
-      const pace = 2.4 + 3 * chance(i, side, 1);
-      const fall = (t * pace + chance(i, side, 2) * (tall + 6)) % (tall + 6);
-      const x = chance(i, side, 3) * wide + 1.8 * Math.sin(t * 0.7 + i * 1.9);
-      const near = 1 - Math.hypot(u - x, (row - fall + 3) * 0.8) / (0.9 + chance(i, side, 4));
-      if (near > level) level = near;
+    for (const side of [0, 1]) {
+      for (let i = 0; i < many; i++) {
+        const pace = 2.4 + 3 * chance(i, side, 1);
+        const y = ((t * pace + chance(i, side, 2) * (tall + 6)) % (tall + 6)) - 3;
+        const x = chance(i, side, 3) * wide + 1.8 * Math.sin(t * 0.7 + i * 1.9);
+        const size = 0.9 + chance(i, side, 4);
+        for (let row = Math.max(0, Math.floor(y - 3)); row <= Math.min(tall - 1, y + 3); row++) {
+          for (let u = Math.max(0, Math.floor(x - 2)); u <= Math.min(wide - 1, x + 2); u++) {
+            const near = 1 - Math.hypot(u - x, (row - y) * 0.8) / size;
+            const at = (side * tall + row) * wide + u;
+            if (near > drift[at]) drift[at] = near;
+          }
+        }
+      }
     }
-    return use(rose, Math.min(0.85, level * 1.5));
+  },
+  at(u, row, side, _t, { wide, tall }) {
+    return use(rose, Math.min(0.85, (drift[(side * tall + row) * wide + u] || 0) * 1.5));
   },
 };
 

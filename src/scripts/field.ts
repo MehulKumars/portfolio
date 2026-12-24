@@ -54,7 +54,7 @@ export function field(canvas: HTMLCanvasElement, calm: boolean) {
   let queued = false;
   let last = 0;
   let clock = 3; // scene time in seconds; it stands still while paused
-  let skip = false;
+  let beat = 0;
 
   const colours = () => {
     const style = getComputedStyle(canvas);
@@ -67,7 +67,7 @@ export function field(canvas: HTMLCanvasElement, calm: boolean) {
   const measure = () => {
     const width = document.documentElement.clientWidth;
     const height = innerHeight;
-    scale = Math.min(devicePixelRatio || 1, 2);
+    scale = Math.min(devicePixelRatio || 1, width < 700 ? 1.5 : 2);
     // a phone's address bar comes and goes while scrolling; the grid only grows for it, so nothing jumps
     if (canvas.width === Math.round(width * scale) && canvas.height >= Math.round(height * scale)) return;
     pitch = width < 700 ? 20 : width < 1500 ? 22 : 26;
@@ -204,10 +204,10 @@ export function field(canvas: HTMLCanvasElement, calm: boolean) {
   const frame = (now: number) => {
     queued = false;
     if (document.hidden) return;
-    // on its own the display runs at half speed; it keeps up fully with the pointer and with scrolling
+    // left alone, the display skips every other frame (three in four on a phone, where it is only a faint
+    // backdrop); it keeps up fully while it changes scene and with the pointer
     const busy = turning || rings.length > 0 || now - moved < 600;
-    skip = !skip;
-    if (busy || !skip) {
+    if (busy || ++beat % (narrow ? 4 : 2) === 0) {
       if (!still) clock += Math.min(now - last, 60) / 1000;
       paint(now, false);
       last = now;

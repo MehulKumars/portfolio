@@ -20,15 +20,24 @@ Everything the site says is in `src/data/site.ts`: the headline and intro, the A
 
 - **Experience:** each entry has `org`, `role`, `period` and `detail`. `period` is free text, for example `Sep 2025 – Present`. `detail` is what opens when a visitor clicks the row.
 - **Contact links:** fill in `links`. An empty one is not shown. Adding `email` also adds "Email me", a copy button and a search action; without one, the contact panel's main button goes to LinkedIn. `discord` is a username, shown with a copy button, because Discord has no public profile address by name.
+- **A project with a film:** add an entry to `films`. It needs four files named after its `id`: a silent loop of about 12 seconds in `src/assets/loops/<id>.mp4` (1280 wide, no sound; an `.av1.mp4` beside it is used where the browser can play it), a still in `src/assets/loops/<id>.jpg`, and the whole film in `public/films/<id>.mp4`. `length` is what the button says.
 - **The featured project's facts:** the four short facts on the skillaudit card are `featured.facts`. Keep them true to the tool's own README.
 - **Your photo:** `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`). Replace the file to change it. Without one, your initials show.
-- **A new project:** put its screenshot in `src/assets/` and add an entry to `tools` or `games`. `fit` controls how the screenshot sits in its frame: `cover` fills it, `zoom` shows the top-left of a large screenshot, `phone` is for a tall phone screenshot.
+- **A new project:** put its screenshot in `src/assets/` and add an entry to `tools` or `games`. `loop` plays a silent loop instead of the still, and `before` adds a second picture and turns the card into a before-and-after slider. `fit` controls how the screenshot sits in its frame: `cover` fills it, `zoom` shows the top-left of a large screenshot, `phone` is for a tall phone screenshot.
 - **The terminal on the skillaudit card:** it replays the lines in `demo`, as text. Change the lines there to show a different run.
 - **The stack:** add a name to `stack`. If it needs an icon that is not wired up yet, import it from `simple-icons` in `src/components/icons.ts` and list it there.
 
 ## The activity chart
 
 The chart reads `src/data/github.json`, a snapshot of your contribution counts per day. `npm run sync` rewrites that file from your GitHub account. The counts are the same ones GitHub shows you when signed in, so they include work in private repositories (numbers only, nothing about what the work was). The site does not contact GitHub when someone visits.
+
+## The squares
+
+The grid behind the page is a display. In the middle, behind the content, it stays almost dark so that nothing gets in the way of reading. In the empty space on both sides it draws something for the part of the page you're looking at: bars that sort themselves for Platform Zero, a search through a wall of screenshots for Screenshelf, a scan for skillaudit, a sushi belt for the games. At the top and beside About it's my GitHub year, a week per row.
+
+- Each drawing is a scene in `src/scripts/scenes.ts`: a small function that says how bright one square is at one moment. Give a project a `scene` in `src/data/site.ts` to pick one.
+- `src/scripts/field.ts` draws the grid, changes scenes as you scroll, and adds the light under the pointer and the ring from a click.
+- The button in the bar stops everything that moves by itself, films included. Visitors who prefer less motion get still pictures from the start.
 
 ## Change how it looks
 
@@ -58,6 +67,8 @@ Colours, the typefaces and the easing curve are the variables at the top of `src
 src/data/site.ts          the words
 src/data/github.json      the activity chart's numbers (written by npm run sync)
 src/pages/index.astro     the page
+src/components/Card.astro a project in the grid
+src/components/Loop.astro a silent loop
 src/pages/icons.svg.ts    builds /icons.svg, the technology icons
 src/pages/sitemap.xml.ts  builds /sitemap.xml
 src/pages/robots.txt.ts   builds /robots.txt
@@ -65,9 +76,12 @@ src/components/           icons (the list, the drawing, the in-page sprite) and 
 src/layouts/Base.astro    the <head>: fonts, theme, meta tags
 src/styles/global.css     all styling and motion
 src/scripts/site.ts       the behaviours: theme, clock, tabs, search, chart tooltip, card tilt, copy
-src/scripts/cells.ts      the background field of squares (lighting, pointer light, click ring, sparks)
+src/scripts/field.ts      the display of squares behind the page
+src/scripts/scenes.ts     what the squares draw
+src/scripts/films.ts      the loops, the stack of cards, the film player, the before-and-after slider
+src/scripts/cells.ts      the small field of squares in the contact panel
 src/assets/               images, optimised at build time
-public/                   files copied as they are (favicon, the sharing picture)
+public/                   files copied as they are (favicon, the sharing picture, the whole films)
 scripts/sync-github.mjs   the activity chart refresh
 scripts/og.html           the source of the sharing picture
 designs/                  earlier design prototypes, not part of the site
