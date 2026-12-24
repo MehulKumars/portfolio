@@ -1,9 +1,8 @@
 ---
 import '../styles/global.css';
-import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url';
-import fraunces from '@fontsource/fraunces/files/fraunces-latin-500-normal.woff2?url';
+import hanken from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
-import { site, links, films, featured, tools, experience, education, stack } from '../data/site';
+import { site, links, projects, experience, education, stack } from '../data/site';
 import portrait from '../assets/portrait.jpg';
 
 // A page can pass its own title; `hidden` keeps it out of search results.
@@ -15,18 +14,8 @@ const { title = `${site.name}, ${site.role.toLowerCase()} in ${site.city}`, hidd
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const card = Astro.site ? new URL('og.png', Astro.site).href : undefined;
 
-// The page background in each theme. The browser's own bars take this colour on phones.
-const paper = { dark: '#0d0e1b', light: '#f3f3f8' };
-
-// Two typefaces, both served from this site: Mona Sans for the interface, Fraunces for the headings.
-// The last rule sizes Georgia to match Fraunces, so the headline does not jump when the real face arrives.
-const latin =
-  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const fonts = [
-  `@font-face{font-family:'Mona Sans';font-style:normal;font-display:swap;font-weight:200 900;src:url(${mona}) format('woff2-variations');unicode-range:${latin}}`,
-  `@font-face{font-family:'Fraunces';font-style:normal;font-display:swap;font-weight:500;src:url(${fraunces}) format('woff2');unicode-range:${latin}}`,
-  `@font-face{font-family:'Fraunces fallback';src:local('Georgia');size-adjust:107%}`,
-].join('');
+// One typeface, served from this site.
+const font = `@font-face{font-family:'Hanken Grotesk';font-style:normal;font-display:swap;font-weight:100 900;src:url(${hanken}) format('woff2-variations')}`;
 
 // What search engines read: whose page this is, and what I have made. Everything here is also on the page itself.
 const face = await getImage({ src: portrait, format: 'jpg', width: 455 });
@@ -56,9 +45,7 @@ const facts = {
         sameAs: [links.github, links.linkedin, links.x].filter(Boolean),
       },
     },
-    ...[...films.map((f) => ({ ...f, href: f.source })), featured, ...tools]
-      .filter((p) => p.href.startsWith('https://github.com/'))
-      .map((p) => ({ '@type': 'SoftwareSourceCode', name: p.name, description: p.summary, codeRepository: p.href, author: me })),
+    ...projects.map((p) => ({ '@type': 'SoftwareSourceCode', name: p.name, description: p.summary, codeRepository: p.source, author: me })),
   ],
 };
 ---
@@ -70,7 +57,7 @@ const facts = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={site.description} />
-    <meta name="theme-color" content={paper.dark} data-dark={paper.dark} data-light={paper.light} />
+    <meta name="theme-color" content="#ffffff" />
     {hidden ? <meta name="robots" content="noindex" /> : canonical && <link rel="canonical" href={canonical} />}
     {!hidden && <meta name="robots" content="max-image-preview:large" />}
     <meta property="og:type" content="profile" />
@@ -82,31 +69,14 @@ const facts = {
     {card && <meta property="og:image" content={card} />}
     {card && <meta property="og:image:width" content="1200" />}
     {card && <meta property="og:image:height" content="630" />}
-    {card && <meta property="og:image:alt" content={`${site.name}, ${site.role.toLowerCase()}. ${site.headline}`} />}
+    {card && <meta property="og:image:alt" content={`${site.name}, ${site.role.toLowerCase()} in ${site.city}`} />}
     {card && <meta name="twitter:card" content="summary_large_image" />}
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
-    <style is:inline set:html={fonts}></style>
-    <!-- Sets the theme before the first paint: the visitor's saved choice, otherwise their system setting. -->
-    <script is:inline>
-      (function () {
-        var theme;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        }
-        document.documentElement.dataset.theme = theme;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        meta.content = meta.dataset[theme];
-      })();
-    </script>
-    <!-- Without scripting, the controls that need it are left out rather than shown not working. -->
-    <noscript><style>#clock, #find, #theme { display: none; }</style></noscript>
+    <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={font}></style>
+    <!-- Without scripting the stills stand in for the videos. -->
+    <noscript><style>video[data-loop] { display: none; }</style></noscript>
     {!hidden && <script type="application/ld+json" is:inline set:html={JSON.stringify(facts)} />}
   </head>
   <body>

@@ -1,0 +1,12 @@
+---
+// "[words](https://address)" in the data becomes a link.
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
+  const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  return link ? { text: link[1], href: link[2] } : { text: part, href: '' };
+});
+---
+
+{parts.map((part) => (part.href ? <a href={part.href} rel="noopener">{part.text}</a> : part.text))}

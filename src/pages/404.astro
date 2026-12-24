@@ -1,25 +1,14 @@
 ---
-// Shown for an address that doesn't exist. The squares on both sides keep going, as on the front page.
+// Shown by GitHub Pages for any address that doesn't exist.
 import Base from '../layouts/Base.astro';
-import Sprite from '../components/Sprite.astro';
-import { site, films } from '../data/site';
+import { site } from '../data/site';
 ---
 
 <Base title={`Page not found, ${site.name}`} hidden>
-  <Sprite />
-  <canvas class="display" id="field" aria-hidden="true"></canvas>
-  <main class="wrap lost" data-scene="shelf">
-    <h1>There's nothing at this address.</h1>
-    <p class="lead">The link may be old, or have a typo in it.</p>
-    <div class="actions">
-      <a class="btn primary" href="/">Go to the front page</a>
-      <a class="btn" href="/#projects">See {films[0].name} and the rest</a>
-    </div>
+  <header class="top"><a class="me" href="/">{site.name}</a></header>
+  <main>
+    <section class="half intro">
+      <h1>There is nothing at this address. <a href="/">Go to the front page</a>.</h1>
+    </section>
   </main>
 </Base>
-
-<script>
-  import { field } from '../scripts/field';
-  const canvas = document.querySelector<HTMLCanvasElement>('#field');
-  if (canvas) field(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
-</script>
