@@ -1,0 +1,25 @@
+---
+// Shown for an address that doesn't exist. The squares on both sides keep going, as on the front page.
+import Base from '../layouts/Base.astro';
+import Sprite from '../components/Sprite.astro';
+import { site, films } from '../data/site';
+---
+
+<Base title={`Page not found, ${site.name}`} hidden>
+  <Sprite />
+  <canvas class="display" id="field" aria-hidden="true"></canvas>
+  <main class="wrap lost" data-scene="shelf">
+    <h1>There's nothing at this address.</h1>
+    <p class="lead">The link may be old, or have a typo in it.</p>
+    <div class="actions">
+      <a class="btn primary" href="/">Go to the front page</a>
+      <a class="btn" href="/#projects">See {films[0].name} and the rest</a>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { field } from '../scripts/field';
+  const canvas = document.querySelector<HTMLCanvasElement>('#field');
+  if (canvas) field(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
+</script>

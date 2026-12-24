@@ -11,7 +11,7 @@ export const site = {
   headline: 'I build web apps, AI tools and automations for startups.',
   lead: "I'm a full-stack developer at Cyntius Studios in New Delhi. I work across the whole product: interface, API, database and deployment.",
   description:
-    'Mehul Kumar is a full-stack developer in New Delhi who builds web apps, AI tools and automations for startups.',
+    'Mehul Kumar is a full-stack developer in New Delhi. He builds web apps, AI tools and automations for startups, and open source like Platform Zero and Screenshelf.',
 };
 
 // Leave a link empty ('') and it is not shown.
@@ -19,6 +19,7 @@ export const links = {
   email: '', // e.g. 'hello@mehulkumar.dev'
   github: 'https://github.com/MehulKumars',
   linkedin: 'https://www.linkedin.com/in/mehulkumars-profile',
+  x: 'https://x.com/lordlitachi', // not shown on the page; it tells search engines which profiles are mine
   // Your Discord username. Discord has no public profile address by name, so the site shows it with a copy button.
   discord: 'mehul._mli',
 };

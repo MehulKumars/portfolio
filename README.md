@@ -1,6 +1,6 @@
 # Mehul Kumar: personal site
 
-A one-page personal site built with [Astro](https://astro.build), made for the address `mehulkumar.dev` (not deployed there yet). It ships as plain HTML, CSS and a small script: no framework runs in the browser, and the typefaces and icons are served from the site itself.
+A one-page personal site built with [Astro](https://astro.build), at [mehulkumar.dev](https://mehulkumar.dev). It ships as plain HTML, CSS and a small script: no framework runs in the browser, and the typefaces and icons are served from the site itself.
 
 ## Run it
 
@@ -29,7 +29,7 @@ Everything the site says is in `src/data/site.ts`: the headline and intro, the A
 
 ## The activity chart
 
-The chart reads `src/data/github.json`, a snapshot of your contribution counts per day. `npm run sync` rewrites that file from your GitHub account. The counts are the same ones GitHub shows you when signed in, so they include work in private repositories (numbers only, nothing about what the work was). The site does not contact GitHub when someone visits.
+The chart and the squares beside the first screen read `src/data/github.json`: contributions per day, as my public GitHub profile shows them. The website's own build refreshes the numbers every day, and `npm run sync` does it by hand. The site does not contact GitHub when someone visits.
 
 ## The squares
 
@@ -51,15 +51,15 @@ Colours, the typefaces and the easing curve are the variables at the top of `src
 
 `public/og.png` is the picture shown when the site's link is shared. Its source is `scripts/og.html`: edit the words there, open it in a browser window sized 1200 by 630, and save a screenshot over `public/og.png`.
 
-## Before publishing
+## How it gets online
 
-1. Fill in the experience dates, and add an email address and a Discord username if you want them shown, in `src/data/site.ts`.
-2. `site` in `astro.config.mjs` is the real address. It feeds the canonical link, the sharing tags, `/sitemap.xml` and `/robots.txt`. Change it there if the domain changes.
-3. If the site will live in a subfolder instead of at the root of a domain, also set `base` there.
+`.github/workflows/site.yml` builds the site and publishes it with GitHub Pages after every push to `main`. It also runs once a day, which refreshes the activity chart with the numbers my public GitHub profile shows. If GitHub doesn't answer, the numbers saved in `src/data/github.json` are used.
 
-## Deploy
+The address is set in the repository's settings, under Pages. The domain's records are at Namecheap: four `A` records and four `AAAA` records for `@` that point at GitHub Pages, and a `CNAME` for `www`. `site` in `astro.config.mjs` must be the same address. It feeds the canonical link, the sharing tags, `/sitemap.xml` and `/robots.txt`.
 
-`npm run build` writes a fully static site to `dist/`. Any static host works. On hosts that build from a repository (Cloudflare Pages, Netlify, Vercel, GitHub Pages), use build command `npm run build` and output folder `dist`.
+## What search engines read
+
+The title, the description and the facts about me (as [schema.org](https://schema.org) data) are made in `src/layouts/Base.astro` from the same `src/data/site.ts` the page uses, so they can't say something different from the page.
 
 ## Where things are
 
@@ -67,6 +67,7 @@ Colours, the typefaces and the easing curve are the variables at the top of `src
 src/data/site.ts          the words
 src/data/github.json      the activity chart's numbers (written by npm run sync)
 src/pages/index.astro     the page
+src/pages/404.astro       shown for an address that doesn't exist
 src/components/Card.astro a project in the grid
 src/components/Loop.astro a silent loop
 src/pages/icons.svg.ts    builds /icons.svg, the technology icons

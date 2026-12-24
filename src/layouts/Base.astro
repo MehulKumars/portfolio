@@ -2,9 +2,16 @@
 import '../styles/global.css';
 import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2?url';
 import fraunces from '@fontsource/fraunces/files/fraunces-latin-500-normal.woff2?url';
-import { site, links } from '../data/site';
+import { getImage } from 'astro:assets';
+import { site, links, films, featured, tools, experience, education, stack } from '../data/site';
+import portrait from '../assets/portrait.jpg';
 
-const title = `${site.name}, ${site.role.toLowerCase()}`;
+// A page can pass its own title; `hidden` keeps it out of search results.
+interface Props {
+  title?: string;
+  hidden?: boolean;
+}
+const { title = `${site.name}, ${site.role.toLowerCase()} in ${site.city}`, hidden = false } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const card = Astro.site ? new URL('og.png', Astro.site).href : undefined;
 
@@ -21,15 +28,38 @@ const fonts = [
   `@font-face{font-family:'Fraunces fallback';src:local('Georgia');size-adjust:107%}`,
 ].join('');
 
-const person = {
+// What search engines read: whose page this is, and what I have made. Everything here is also on the page itself.
+const face = await getImage({ src: portrait, format: 'jpg', width: 455 });
+const me = { '@id': `${Astro.site}#me` };
+const facts = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: site.role,
-  description: site.description,
-  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
-  ...(canonical ? { url: canonical } : {}),
-  sameAs: [links.github, links.linkedin].filter(Boolean),
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${Astro.site}#site`, url: Astro.site?.href, name: site.name, inLanguage: 'en', publisher: me },
+    {
+      '@type': 'ProfilePage',
+      url: Astro.site?.href,
+      name: title,
+      dateModified: new Date().toISOString(),
+      isPartOf: { '@id': `${Astro.site}#site` },
+      mainEntity: {
+        '@type': 'Person',
+        ...me,
+        name: site.name,
+        url: Astro.site?.href,
+        image: new URL(face.src, Astro.site).href,
+        jobTitle: site.role,
+        description: site.description,
+        worksFor: { '@type': 'Organization', name: experience[0].org },
+        alumniOf: { '@type': 'CollegeOrUniversity', name: education[0].org },
+        address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'IN' },
+        knowsAbout: stack.flatMap((set) => set.items),
+        sameAs: [links.github, links.linkedin, links.x].filter(Boolean),
+      },
+    },
+    ...[...films.map((f) => ({ ...f, href: f.source })), featured, ...tools]
+      .filter((p) => p.href.startsWith('https://github.com/'))
+      .map((p) => ({ '@type': 'SoftwareSourceCode', name: p.name, description: p.summary, codeRepository: p.href, author: me })),
+  ],
 };
 ---
 
@@ -41,16 +71,22 @@ const person = {
     <title>{title}</title>
     <meta name="description" content={site.description} />
     <meta name="theme-color" content={paper.dark} data-dark={paper.dark} data-light={paper.light} />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
+    {hidden ? <meta name="robots" content="noindex" /> : canonical && <link rel="canonical" href={canonical} />}
+    {!hidden && <meta name="robots" content="max-image-preview:large" />}
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={site.description} />
     {canonical && <meta property="og:url" content={canonical} />}
     {card && <meta property="og:image" content={card} />}
     {card && <meta property="og:image:width" content="1200" />}
     {card && <meta property="og:image:height" content="630" />}
+    {card && <meta property="og:image:alt" content={`${site.name}, ${site.role.toLowerCase()}. ${site.headline}`} />}
     {card && <meta name="twitter:card" content="summary_large_image" />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fonts}></style>
@@ -71,7 +107,7 @@ const person = {
     </script>
     <!-- Without scripting, the controls that need it are left out rather than shown not working. -->
     <noscript><style>#clock, #find, #theme { display: none; }</style></noscript>
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+    {!hidden && <script type="application/ld+json" is:inline set:html={JSON.stringify(facts)} />}
   </head>
   <body>
     <slot />

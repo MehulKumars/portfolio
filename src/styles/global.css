@@ -238,6 +238,9 @@ h1 {
 .btn.square { width: 40px; padding: 0; color: var(--muted); }
 .btn.square:hover { color: var(--text); }
 
+.lost { min-height: 100svh; display: grid; align-content: center; justify-items: start; padding-block: 64px; }
+.lost h1 { margin-top: 0; }
+
 /* ------------------------------ panels ------------------------------ */
 
 .panel {
