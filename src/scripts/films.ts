@@ -45,6 +45,8 @@ const button = document.querySelector<HTMLButtonElement>('#motion');
 const setPaused = (on: boolean) => {
   paused = on;
   if (button) button.textContent = on ? 'Play videos' : 'Pause videos';
+  document.documentElement.dataset.videos = on ? 'off' : 'on';
+  document.dispatchEvent(new Event('videos')); // the tools have a clip of their own
   loops.forEach(settle);
 };
 if (button) {

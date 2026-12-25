@@ -1,0 +1,17 @@
+---
+// The small signs on buttons. Each one does what its button does when the pointer comes in: src/styles/global.css, "Signs".
+interface Props {
+  name: 'open' | 'get' | 'down' | 'play' | 'chat';
+}
+const { name } = Astro.props;
+const out = 'M6.5 5h12.5v12.5h-2.5V9.3L6.9 18.9 5.1 17.1 14.7 7.5H6.5z';
+const down = 'M10.8 3h2.4v10.2l3.9-3.9 1.7 1.7L12 17.8 5.2 11l1.7-1.7 3.9 3.9z';
+---
+
+<svg class={`sign ${name}`} viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+  {name === 'open' && <g><path d={out} /><path d={out} transform="translate(-24 24)" /></g>}
+  {name === 'down' && <g transform="translate(0 1.6)"><g><path d={down} /><path d={down} transform="translate(0 -24)" /></g></g>}
+  {name === 'get' && <Fragment><svg viewBox="0 0 24 18.4" width="24" height="18.4"><g><path d={down} /><path d={down} transform="translate(0 -20)" /></g></svg><path class="tray" d="M4 19.6h16V22H4z" /></Fragment>}
+  {name === 'play' && <path d="M7 4.5v15L19.5 12z" />}
+  {name === 'chat' && <Fragment><path d="M2.5 3.5h19v14h-9.6L7 21.6v-4.1H2.5zm2.4 2.4v9.2h4.5v1.6l1.7-1.6h8V5.9z" /><rect x="7" y="9.3" width="2.4" height="2.4" /><rect x="10.8" y="9.3" width="2.4" height="2.4" /><rect x="14.6" y="9.3" width="2.4" height="2.4" /></Fragment>}
+</svg>

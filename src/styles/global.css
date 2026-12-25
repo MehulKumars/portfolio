@@ -8,7 +8,7 @@
   --grey: light-dark(#666, #9b9b9b);
   --line: light-dark(#dadada, #323232);
   --lit: #ffe135; /* only ever where the visitor's hand is */
-  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1); /* starts at full speed, so it answers at once */
   --edge: clamp(16px, 2.2vw, 40px); /* the margin at both sides, and the gap between columns */
   --font: 'Site Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
@@ -88,23 +88,42 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
   position: relative; isolation: isolate; overflow: hidden; flex: none; display: inline-flex; align-items: center; gap: 10px;
   min-height: 50px; padding: 0 22px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink);
   font: var(--t4); font-weight: 560; line-height: 1; text-decoration: none; white-space: nowrap; user-select: none;
-  transition: color 0.2s, scale 0.16s var(--out);
+  transition: color 0.12s, scale 0.14s var(--out);
 }
 .btn::before {
   content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lit);
-  clip-path: circle(0 at var(--px, 50%) var(--py, 50%)); transition: clip-path 0.5s var(--out);
+  clip-path: circle(0 at var(--px, 50%) var(--py, 50%)); transition: clip-path 0.34s var(--out);
 }
 .btn.solid { background: var(--ink); color: var(--page); }
 .btn.small { min-height: 40px; padding: 0 16px; gap: 8px; font: var(--t5); font-weight: 560; line-height: 1; }
 .btn.small svg { width: 16px; height: 16px; }
 .btn svg { flex: none; }
 .btn:active { scale: 0.96; }
+.btn:focus-visible { color: #111; }
+.btn:focus-visible::before { clip-path: circle(150% at 50% 50%); }
+
+/* Signs. Each one does what its button does: the arrow leaves, the download lands in its tray, the bubble types. */
+.sign { overflow: hidden; }
+.sign svg { overflow: hidden; }
+.sign :is(g, path, rect) { transform-box: fill-box; transform-origin: center; }
 @media (hover: hover) {
   .btn:hover { color: #111; }
   .btn:hover::before { clip-path: circle(150% at var(--px, 50%) var(--py, 50%)); }
+  .btn .sign > g, .btn .sign svg > g, .btn .sign > g > g { transition: translate 0.34s var(--out); }
+  .btn:hover .open > g { translate: 24px -24px; }
+  .btn:hover .down > g > g { translate: 0 24px; }
+  .btn:hover .get svg > g { translate: 0 20px; }
+  .btn:hover .tray { animation: catch 0.3s 0.1s var(--out); }
+  .btn .play path { transition: scale 0.26s var(--out), translate 0.26s var(--out); }
+  .btn:hover .play path { scale: 1.28; translate: 1px 0; }
+  .btn:hover .chat rect { animation: type 0.42s var(--out); }
+  .btn:hover .chat rect:nth-of-type(2) { animation-delay: 0.08s; }
+  .btn:hover .chat rect:nth-of-type(3) { animation-delay: 0.16s; }
+  .btn:hover > svg:not(.sign) { animation: nod 0.46s var(--out); }
 }
-.btn:focus-visible::before { clip-path: circle(150% at 50% 50%); }
-.btn:focus-visible { color: #111; }
+@keyframes catch { 40% { translate: 0 2px; } }
+@keyframes type { 40% { translate: 0 -3.5px; } }
+@keyframes nod { 25% { rotate: -14deg; scale: 1.14; } 60% { rotate: 9deg; } }
 
 /* The year on GitHub */
 .year { padding-top: clamp(56px, 5.6vw, 96px); }
@@ -126,26 +145,42 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 /* The tools, and the proof beside them */
 #tools { padding-top: clamp(72px, 7.4vw, 128px); align-items: start; }
 .how { margin-top: 8px; }
-.sets { position: relative; display: grid; gap: 14px; margin: 26px -12px 0; }
+.sets { display: grid; gap: 14px; margin: 26px -12px 0; }
 .sets > div { display: flex; flex-wrap: wrap; }
 .sets > div + div { padding-top: 14px; }
 .sets > div + div::before { content: ''; flex: 0 0 calc(100% - 24px); height: 1px; margin: -15px 12px 14px; background: var(--line); }
-.tool { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; transition: color 0.2s, scale 0.16s var(--out); }
-.tool svg { width: 20px; height: 20px; }
+.tool {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
+  transition: scale 0.14s var(--out);
+}
+.tool::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 999px; background: light-dark(#ebebeb, #fff); opacity: 0; scale: 0.92; transition: opacity 0.12s, scale 0.16s var(--out); }
+.tool[aria-pressed='true'] { color: #111; }
+.tool[aria-pressed='true']::before { opacity: 1; scale: 1; transition-duration: 0.06s, 0.16s; }
 .tool:active { scale: 0.96; }
-.tool[aria-pressed='true'] { color: var(--page); background: var(--ink); }
-.ready .tool[aria-pressed='true'] { background: none; }
-#mark { position: absolute; left: 0; top: 0; border-radius: 999px; background: var(--ink); visibility: hidden; transition: transform 0.38s var(--out), width 0.38s var(--out), height 0.38s var(--out); }
-.ready #mark { visibility: visible; }
+
+/* A logo turns from ink to its own colours */
+.logo { position: relative; display: inline-flex; flex: none; width: 20px; height: 20px; }
+.logo > * { width: 100%; height: 100%; }
+.logo img { position: absolute; inset: 0; opacity: 0; }
+.logo svg, .logo img { transition: opacity 0.12s; }
+.tool[aria-pressed='true'] .logo img { opacity: 1; }
+.tool[aria-pressed='true'] .logo:has(img) svg { opacity: 0; }
+@media (hover: hover) {
+  .piece:hover .logo img { opacity: 1; }
+  .piece:hover .logo:has(img) svg { opacity: 0; }
+}
+
 .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: light-dark(#f0f0f0, #191919); }
-.take { position: absolute; inset: 0; display: none; background: light-dark(#f0f0f0, #191919); }
-.take.on, .take.was { display: block; }
-.take.on { z-index: 1; animation: wipe 0.55s var(--out); }
-@keyframes wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-.take :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
-.take.tall { padding: 22px 0; }
-.take.tall :is(img, video) { width: auto; margin-inline: auto; border-radius: 4% / 2%; }
-.take.plain svg { position: absolute; inset: 0; width: 30%; height: auto; margin: auto; }
+.take { position: absolute; inset: 0; opacity: 0; visibility: hidden; background: light-dark(#f0f0f0, #191919); transition: opacity 0.18s, visibility 0s 0.18s; }
+.take.on { opacity: 1; visibility: visible; z-index: 1; transition: opacity 0.14s; }
+.take > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.take video { opacity: 0; }
+.take video.ready { opacity: 1; transition: opacity 0.2s; }
+.take.plain { display: grid; place-items: center; }
+.plain .logo { width: 24%; height: auto; aspect-ratio: 1; }
+.plain .logo img { opacity: 1; }
+.plain .logo:has(img) svg { opacity: 0; }
 figcaption { display: flex; justify-content: space-between; align-items: start; gap: 12px 24px; margin-top: 18px; }
 figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch: 104%; font-weight: 500; letter-spacing: -0.015em; }
 
@@ -155,8 +190,6 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 .list dt { color: var(--grey); }
 
 .logos { display: flex; gap: 12px; color: var(--grey); }
-.logos svg { width: 20px; height: 20px; transition: color 0.18s; }
-.logos li:hover svg { color: var(--ink); }
 .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .wide, .six .wide { grid-column: 1 / -1; }
@@ -177,7 +210,14 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 .jobs li:last-child { border-bottom: 1px solid var(--line); }
 .jobs h3 { font: var(--t4); font-stretch: 100%; font-weight: 600; letter-spacing: -0.005em; }
 
-#contact { padding-block: clamp(112px, 12vw, 208px) clamp(72px, 8vw, 136px); }
+/* The end of the page. The letters are cut by the bottom edge, and the flock flies behind everything else. */
+.end { position: relative; isolation: isolate; overflow: clip; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); }
+.end canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.name { overflow: hidden; aspect-ratio: 2966 / 600; }
+.name svg { display: block; width: 100%; height: auto; fill: currentColor; }
+/* the plain letters are for browsers that can't draw the flock */
+@media (scripting: enabled) { .end:not(.still) .name svg { visibility: hidden; } }
+#contact { padding-block: clamp(112px, 12vw, 208px) clamp(96px, 11vw, 200px); }
 #contact h2 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.037em; max-width: 13em; text-wrap: balance; }
 #contact .acts { margin-top: clamp(28px, 3vw, 48px); }
 
@@ -226,6 +266,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
   .quarter .caption p { font: var(--t5); }
   .quarter .caption header { flex-direction: column; align-items: start; }
   .btn:not(.small) { padding: 0 18px; }
+  #contact { padding-bottom: 190px; }
   /* half the year is enough to see on a phone, and the squares stay big enough to read */
   .window { overflow: hidden; }
   .strip { width: 200%; margin-left: -100%; }

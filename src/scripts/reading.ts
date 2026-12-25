@@ -28,11 +28,12 @@ if (hint && matchMedia('(hover: hover) and (pointer: fine)').matches) {
   let hx = 0, hy = 0; // where the words are
   let over: HTMLElement | null = null;
   let moving = false;
+  let wide = 0; // how wide the words are
   const follow = () => {
-    const pull = calm ? 1 : 0.24;
+    const pull = calm ? 1 : 0.34;
     hx += (x - hx) * pull;
     hy += (y - hy) * pull;
-    const left = Math.min(hx + 16, innerWidth - hint.offsetWidth - 12);
+    const left = Math.min(hx + 16, innerWidth - wide - 12);
     hint.style.transform = `translate(${left.toFixed(1)}px, ${(hy + 18).toFixed(1)}px)`;
     moving = Math.abs(x - hx) + Math.abs(y - hy) > 0.3;
     if (moving) requestAnimationFrame(follow);
@@ -42,7 +43,10 @@ if (hint && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     if (next === over) return;
     if (next && !over) (hx = x), (hy = y); // appear where the pointer is, not where it last left
     over = next;
-    if (next) hint.textContent = next.dataset.hint ?? '';
+    if (next) {
+      hint.textContent = next.dataset.hint ?? '';
+      wide = hint.offsetWidth;
+    }
     hint.classList.toggle('on', !!next);
   };
   addEventListener('pointermove', (event) => {

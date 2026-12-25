@@ -1,6 +1,6 @@
 ---
 // The logos beside a project's name. Pointing at one says what it is.
-import Icon from './Icon.astro';
+import Logo from './Logo.astro';
 
 interface Props {
   icons: [string, string][];
@@ -9,5 +9,5 @@ const { icons } = Astro.props;
 ---
 
 <ul class="logos" aria-label="Built with">
-  {icons.map(([slug, name]) => <li data-hint={name}><Icon name={slug} /><span class="quiet">{name}</span></li>)}
+  {icons.map(([slug, name]) => <li data-hint={name}><Logo name={slug} /><span class="quiet">{name}</span></li>)}
 </ul>

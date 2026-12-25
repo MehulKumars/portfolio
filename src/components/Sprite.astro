@@ -3,19 +3,13 @@
 import * as logos from 'simple-icons';
 import { stack, projects, games, horror } from '../data/site';
 
-const signs: Record<string, string> = {
-  play: 'M7 4.5v15l12.5-7.5z',
-  arrow: 'M6 5h13v13h-2.6V9.4L6.9 18.9 5.1 17.1 14.6 7.6H6z',
-  down: 'M10.7 4h2.6v11l4.6-4.6 1.8 1.8L12 20l-7.7-7.8 1.8-1.8 4.6 4.6z',
-  chat: 'M3 4h18v13h-9.4L6 21.4V17H3zm2.4 2.4v8.2h3v2.2l2.4-2.2h7.8V6.4z',
-};
 const names = new Set([
   'github',
   'discord',
   ...stack.flatMap((set) => set.items.map((tool) => tool.icon)),
   ...[...projects, ...games, horror].flatMap((piece) => piece.icons.map(([slug]) => slug)),
 ]);
-const shapes = { ...signs };
+const shapes: Record<string, string> = {};
 for (const name of names) {
   const logo = logos[`si${name[0].toUpperCase()}${name.slice(1)}` as keyof typeof logos] as { path: string } | undefined;
   if (!logo) throw new Error(`There is no logo called "${name}"`);

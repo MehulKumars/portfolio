@@ -30,65 +30,71 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')
   });
 }
 
-// Tools. A mark glides to the chosen one, and its project wipes in on the other side.
+// Tools. The still of the project is there at once; its clip starts only when the pointer has come to rest.
 const sets = document.querySelector<HTMLElement>('.sets');
-const mark = document.querySelector<HTMLElement>('#mark');
 const stage = document.querySelector<HTMLElement>('.stage');
 const word = document.querySelector<HTMLElement>('#tool');
 const use = document.querySelector<HTMLElement>('#use');
 const go = document.querySelector<HTMLAnchorElement>('#go');
-if (sets && mark && stage && word && use) {
+if (sets && stage && word && use && go) {
   const tools = [...sets.querySelectorAll<HTMLButtonElement>('.tool')];
   const takes = new Map([...stage.querySelectorAll<HTMLElement>('.take')].map((take) => [take.dataset.take ?? '', take]));
   const plain = takes.get('');
   let chosen = tools.find((tool) => tool.getAttribute('aria-pressed') === 'true') ?? tools[0];
-  const place = () => {
-    mark.style.width = `${chosen.offsetWidth}px`;
-    mark.style.height = `${chosen.offsetHeight}px`;
-    mark.style.transform = `translate(${chosen.offsetLeft}px, ${chosen.offsetTop}px)`;
+  let on = stage.querySelector<HTMLElement>('.take.on');
+  let inView = false;
+  let soon = 0;
+
+  const play = () => {
+    clearTimeout(soon);
+    const video = on?.querySelector('video');
+    if (!video || !inView || document.documentElement.dataset.videos === 'off') return;
+    soon = window.setTimeout(() => {
+      if (!video.src) {
+        video.src = video.dataset.src ?? '';
+        video.addEventListener('playing', () => video.classList.add('ready'), { once: true });
+      }
+      video.play().catch(() => {});
+    }, 240);
+  };
+  const stop = () => {
+    clearTimeout(soon);
+    on?.querySelector('video')?.pause();
   };
   const show = (tool: HTMLButtonElement) => {
     if (tool === chosen) return;
     chosen.setAttribute('aria-pressed', 'false');
     tool.setAttribute('aria-pressed', 'true');
     chosen = tool;
-    place();
     word.textContent = `${tool.textContent?.trim()}:`;
-    if (go) {
-      go.hidden = !tool.dataset.show;
-      go.href = `#${tool.dataset.show}`;
-    }
     use.textContent = tool.dataset.use ?? '';
+    go.hidden = !tool.dataset.show;
+    if (tool.dataset.show) go.href = `#${tool.dataset.show}`;
     const next = takes.get(tool.dataset.show ?? '');
-    if (next === plain && plain) plain.replaceChildren(tool.querySelector('svg')!.cloneNode(true));
-    const now = stage.querySelector<HTMLElement>('.take.on');
-    if (!next || next === now) return;
-    for (const take of takes.values()) take.classList.remove('was');
-    now?.classList.replace('on', 'was'); // stays underneath until the new one covers it
+    if (next === plain && plain) {
+      const logo = tool.querySelector('.logo')!.cloneNode(true) as HTMLElement;
+      const colour = logo.querySelector('img');
+      if (colour?.dataset.dark && matchMedia('(prefers-color-scheme: dark)').matches) colour.src = colour.dataset.dark;
+      plain.replaceChildren(logo);
+    }
+    if (!next || next === on) return;
+    stop();
+    on?.classList.remove('on');
     next.classList.add('on');
+    on = next;
+    play();
   };
-  stage.addEventListener('animationend', () => stage.querySelector('.was')?.classList.remove('was'));
-  let rest = 0;
   for (const tool of tools) {
     tool.addEventListener('click', () => show(tool));
     tool.addEventListener('focus', () => tool.matches(':focus-visible') && show(tool));
-    // a mouse only has to rest on it; passing over, or the page moving under a still mouse, changes nothing
-    tool.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || tool === chosen || rest) return;
-      rest = window.setTimeout(() => {
-        rest = 0;
-        show(tool);
-      }, 70);
-    });
-    tool.addEventListener('pointerleave', () => {
-      clearTimeout(rest);
-      rest = 0;
-    });
+    // the page moving under a still mouse changes nothing, only the mouse itself does
+    tool.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && show(tool), { passive: true });
   }
-  place();
-  sets.classList.add('ready');
-  new ResizeObserver(place).observe(sets);
-  document.fonts?.ready.then(place);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    inView ? play() : stop();
+  }, { threshold: 0.3 }).observe(stage);
+  document.addEventListener('videos', () => (document.documentElement.dataset.videos === 'off' ? stop() : play()));
 }
 
 // The year. The weeks fall into place once, and the days near the pointer grow.

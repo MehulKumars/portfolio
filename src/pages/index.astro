@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Built from '../components/Built.astro';
 import Icon from '../components/Icon.astro';
 import Loop from '../components/Loop.astro';
+import Sign from '../components/Sign.astro';
 import Sprite from '../components/Sprite.astro';
 import Tools from '../components/Tools.astro';
 import Year from '../components/Year.astro';
@@ -11,6 +12,9 @@ import portrait from '../assets/portrait.jpg';
 import sins from '../assets/my-sins.jpg';
 import { site, links, about, experience, education, projects, horror, games, contact } from '../data/site';
 
+// "Mehul", drawn from the outlines of the page's typeface at its heaviest
+const mehul =
+  'M0 729V0H283L381 342L420 498H428L465 342L561 0H845V729H670V430L674 170H665L608 381L503 729H344L239 381L181 170H172L177 431V729ZM1187 739Q1094 739 1027 704Q961 670 926 608Q891 546 891 463Q891 375 927 312Q964 248 1030 214Q1096 180 1185 180Q1288 180 1356 221Q1423 262 1453 334Q1483 406 1473 500H1071Q1071 536 1086 561Q1101 586 1129 599Q1156 611 1192 611Q1233 611 1262 597Q1290 582 1298 558H1469Q1460 614 1422 655Q1384 695 1324 717Q1263 739 1187 739ZM1068 411 1058 399H1310L1298 411Q1299 376 1286 352Q1272 329 1247 316Q1221 304 1185 304Q1150 304 1124 317Q1098 330 1083 354Q1069 378 1068 411ZM1518 729V0H1694V281H1703Q1725 232 1774 206Q1823 180 1881 180Q1927 180 1966 192Q2004 205 2032 233Q2061 260 2076 306Q2092 351 2092 417V729H1915V451Q1915 408 1906 378Q1896 349 1874 333Q1852 318 1814 318Q1776 318 1750 335Q1723 352 1709 380Q1694 408 1694 443V729ZM2355 739Q2289 739 2241 715Q2194 690 2168 639Q2143 588 2143 508V190H2320V469Q2320 510 2330 540Q2339 569 2362 585Q2384 601 2421 601Q2459 601 2485 584Q2512 567 2526 539Q2541 510 2541 475V190H2717V729H2548L2541 638H2533Q2511 685 2463 712Q2414 739 2355 739ZM2789 729V0H2966V729Z';
 const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
 const write = links.email ? `mailto:${links.email}` : links.linkedin;
 ---
@@ -38,7 +42,7 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
       <div class="text">
         {about.map((p) => <p>{p}</p>)}
         <div class="acts">
-          <a class="btn solid" href={write} rel="noopener"><Icon name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
+          <a class="btn solid" href={write} rel="noopener"><Sign name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
           <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
           {links.discord && <button type="button" class="btn" data-copy={links.discord}><Icon name="discord" /><span>{links.discord}</span></button>}
         </div>
@@ -94,8 +98,8 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
                 {p.built.map(([part, how]) => <div><dt>{part}</dt><dd>{how}</dd></div>)}
               </dl>
               <div class="acts">
-                {p.live && <a class="btn small solid" href={p.live.href} rel="noopener">{p.live.text}<Icon name="arrow" /></a>}
-                {p.length && <a class="btn small" href={film(p.id)} data-film={p.name}><Icon name="play" />Film, {p.length}</a>}
+                {p.live && <a class="btn small solid" href={p.live.href} rel="noopener">{p.live.text}<Sign name={p.live.text === 'Download' ? 'get' : 'open'} /></a>}
+                {p.length && <a class="btn small" href={film(p.id)} data-film={p.name}><Sign name="play" />Film, {p.length}</a>}
                 <a class="btn small" href={p.source} rel="noopener"><Icon name="github" />Code</a>
               </div>
             </div>
@@ -133,14 +137,19 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
       }
     </section>
 
-    <section id="contact">
-      <h2>{contact.text}</h2>
-      <div class="acts">
-        <a class="btn solid" href={write} rel="noopener"><Icon name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
-        <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
-        {links.discord && <button type="button" class="btn" data-copy={links.discord}><Icon name="discord" /><span>{links.discord}</span></button>}
-      </div>
-    </section>
+    <!-- The end of the page: a flock comes in, and lands as my name. src/scripts/birds.ts -->
+    <div class="end">
+      <section id="contact">
+        <h2>{contact.text}</h2>
+        <div class="acts">
+          <a class="btn solid" href={write} rel="noopener"><Sign name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
+          <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
+          {links.discord && <button type="button" class="btn" data-copy={links.discord}><Icon name="discord" /><span>{links.discord}</span></button>}
+        </div>
+      </section>
+      <div class="name" aria-hidden="true"><svg viewBox="0 0 2966 729"><path d={mehul} /></svg></div>
+      <canvas aria-hidden="true"></canvas>
+    </div>
   </main>
 
   <dialog id="theatre" aria-label="Film">
@@ -151,7 +160,18 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
 </Base>
 
 <script>
+  import '../scripts/touch';
   import '../scripts/films';
   import '../scripts/reading';
-  import '../scripts/touch';
+
+  // the flock is fetched only when the end of the page comes near
+  const end = document.querySelector('.end')!;
+  new IntersectionObserver(
+    ([entry], watch) => {
+      if (!entry.isIntersecting) return;
+      watch.disconnect();
+      import('../scripts/birds').catch(() => end.classList.add('still'));
+    },
+    { rootMargin: '120% 0px' },
+  ).observe(end);
 </script>

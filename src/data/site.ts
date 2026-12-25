@@ -58,8 +58,8 @@ export const education = [
   },
 ];
 
-// The tools, and where each one was used. Pointing at a tool shows that place: `show` is the id of a loop in
-// src/assets/loops, or 'my-sins' for the picture. Without it only the sentence is shown. Logos: src/components/Icon.astro.
+// The tools, and where each one was used. Pointing at a tool shows that place: `show` is the id of a project below. Without
+// it the tool's own logo is shown. Games are never shown here, they have a section of their own.
 export type Tool = { name: string; icon: string; use: string; show?: string };
 export const stack: { group: string; items: Tool[] }[] = [
   {
@@ -112,10 +112,10 @@ export const stack: { group: string; items: Tool[] }[] = [
   {
     group: 'Games',
     items: [
-      { name: 'Unreal Engine', icon: 'unrealengine', show: 'my-sins', use: 'My Sins, a survival horror game I’m making with a small team.' },
-      { name: 'Unity', icon: 'unity', use: 'In games that aren’t public.' },
-      { name: 'Godot', icon: 'godotengine', show: 'sushi-loop', use: 'Sushi Loop, Halves and Label Hunt.' },
-      { name: 'Reddit Devvit', icon: 'reddit', show: 'siesta', use: 'Siesta, a daily puzzle that runs inside a Reddit post.' },
+      { name: 'Unreal Engine', icon: 'unrealengine', use: 'For the bigger games.' },
+      { name: 'Unity', icon: 'unity', use: 'For games that aren’t public yet.' },
+      { name: 'Godot', icon: 'godotengine', use: 'For the small games on Android.' },
+      { name: 'Reddit Devvit', icon: 'reddit', use: 'For games that run inside a Reddit post.' },
     ],
   },
 ];

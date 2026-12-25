@@ -1,16 +1,30 @@
 ---
-// The tools on one side, and on the other the place where the chosen one was used.
-import { Picture } from 'astro:assets';
-import Icon from './Icon.astro';
-import Loop from './Loop.astro';
-import sins from '../assets/my-sins.jpg';
-import { stack, projects, games, horror } from '../data/site';
+// The tools on one side, and on the other the project where the chosen one was used. Only projects from Work are shown:
+// a tool without one shows its own logo instead.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Logo from './Logo.astro';
+import Sign from './Sign.astro';
+import { stack, projects } from '../data/site';
 
 const all = stack.flatMap((set) => set.items);
 const first = all.find((tool) => tool.name === 'Rust') ?? all[0];
-const shows = [...new Set(all.map((tool) => tool.show).filter((show) => show !== undefined))];
-const about = (id: string) => [...projects, ...games].find((p) => p.id === id)?.alt ?? '';
-const small = new Set(games.map((game) => game.id)); // these are filmed on a phone, so they stand up
+const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/loops/*.jpg', { eager: true });
+const loops = import.meta.glob<string>('../assets/loops/*.mp4', { eager: true, query: '?url', import: 'default' });
+
+const shows = await Promise.all(
+  [...new Set(all.flatMap((tool) => tool.show ?? []))].map(async (id) => {
+    const project = projects.find((p) => p.id === id);
+    if (!project) throw new Error(`The tools can only show projects from Work, and "${id}" isn't one`);
+    const src = stills[`../assets/loops/${id}.jpg`].default;
+    return {
+      id,
+      alt: project.alt,
+      still: await getImage({ src, format: 'webp', width: 1280, quality: 72 }),
+      loop: loops[`../assets/loops/${id}.small.mp4`] ?? loops[`../assets/loops/${id}.mp4`],
+    };
+  }),
+);
 ---
 
 <section class="half" id="tools">
@@ -18,12 +32,11 @@ const small = new Set(games.map((game) => game.id)); // these are filmed on a ph
     <h2>Tools</h2>
     <p class="note how">Pick one to see where I used it.</p>
     <div class="sets">
-      <span id="mark" aria-hidden="true"></span>
       {stack.map((set) => (
         <div role="group" aria-label={set.group}>
           {set.items.map((tool) => (
             <button type="button" class="tool" aria-pressed={tool === first ? 'true' : 'false'} data-use={tool.use} data-show={tool.show ?? ''}>
-              <Icon name={tool.icon} />{tool.name}
+              <Logo name={tool.icon} />{tool.name}
             </button>
           ))}
         </div>
@@ -32,18 +45,17 @@ const small = new Set(games.map((game) => game.id)); // these are filmed on a ph
   </div>
   <figure class="proof">
     <div class="stage">
-      {shows.map((id) => (
-        <div class:list={['take', small.has(id) && 'tall', id === first.show && 'on']} data-take={id}>
-          {id === 'my-sins'
-            ? <Picture src={sins} alt={horror.alt} formats={['avif', 'webp']} widths={[480, 828, 1200]} sizes="(min-width: 721px) 48vw, 96vw" quality={72} loading="lazy" />
-            : <Loop id={id} alt={about(id)} />}
+      {shows.map((show) => (
+        <div class:list={['take', show.id === first.show && 'on']} data-take={show.id}>
+          <img src={show.still.src} alt={show.alt} width="1280" height="720" loading="lazy" decoding="async" />
+          <video data-src={show.loop} muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>
         </div>
       ))}
       <div class="take plain" data-take=""></div>
     </div>
     <figcaption>
       <p aria-live="polite"><span class="quiet" id="tool">{first.name}:</span> <span id="use">{first.use}</span></p>
-      <a class="btn small" id="go" href={`#${first.show}`}>Go to the project<Icon name="down" /></a>
+      <a class="btn small" id="go" href={`#${first.show}`}><span>Go to the project</span><Sign name="down" /></a>
     </figcaption>
   </figure>
 </section>

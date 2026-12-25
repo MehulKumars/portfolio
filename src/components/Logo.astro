@@ -1,0 +1,14 @@
+---
+// A tool's logo: drawn in ink, with its own colours waiting on top for a hover. The colour files are in src/assets/logos.
+// Brands whose own logo is black, like Next.js, have no colour file and stay ink.
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+}
+const files = import.meta.glob<string>('../assets/logos/*.svg', { eager: true, query: '?url&no-inline', import: 'default' });
+const colour = files[`../assets/logos/${Astro.props.name}.svg`];
+const dark = files[`../assets/logos/${Astro.props.name}.dark.svg`]; // for the large one on a dark page
+---
+
+<span class="logo"><Icon name={Astro.props.name} />{colour && <img src={colour} data-dark={dark} width="20" height="20" alt="" loading="lazy" decoding="async" />}</span>
