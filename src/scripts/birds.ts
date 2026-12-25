@@ -318,7 +318,8 @@ if (end && canvas && name && outline && gl) {
     let last = 0;
     const frame = (now: number) => {
       if (!running) return;
-      move(Math.min(0.034, (now - last) / 1000 || 0.016));
+      // a slow device draws less often, but the flight takes the same time: several small steps make up for it
+      for (let left = Math.min(0.14, (now - last) / 1000 || 0.016); left > 0.001; left -= 0.034) move(Math.min(0.034, left));
       last = now;
       draw();
       requestAnimationFrame(frame);
