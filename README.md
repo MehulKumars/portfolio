@@ -53,7 +53,7 @@ src/styles/global.css      the look
 src/scripts/films.ts       plays the loops, opens the films
 src/scripts/reading.ts     the bar that steps aside, the words next to the pointer
 src/scripts/touch.ts       buttons, tools and the squares: whatever answers a hand
-src/scripts/birds.ts       the flock at the end of the page that lands as my name
+src/scripts/birds.ts       the flock at the end of the page that lands as my name, and then sits still
 src/assets/logos/          the tools' logos in their own colours
 src/assets/fonts/          the typeface, Mona Sans cut down to what the page uses
 src/assets/loops/          the loops and their stills

@@ -1,241 +1,304 @@
-// The end of the page. A flock comes in from the right, turns together the way starlings do, and lands as my name.
-// It flies up when the pointer gets close or when someone taps it, and comes back.
+// The end of the page. A flock comes in from the right, turns together the way starlings do, and lands as my name. There it
+// sits still. A pointer going over it only makes the birds lean aside a little; a click sends the whole flock up.
 //
-// Every bird is a few triangles drawn by the graphics card. Where each one goes is worked out here, from three things: it
-// follows the flock, it keeps its distance to the birds next to it while turning with them, and when its time has come it
-// flies to its own place in a letter. Without WebGL, or for visitors who prefer less motion, the name is simply there.
+// The flight is worked out here sixty times a second, whatever the screen's own speed, and the graphics card fills in the
+// moments between. Leaning aside happens on the graphics card alone. Once everyone has landed nothing runs at all, until a
+// pointer comes by. Without WebGL, or for visitors who prefer less motion, the name is simply there.
 
 const end = document.querySelector<HTMLElement>('.end');
 const canvas = end?.querySelector('canvas');
-let drawn = false;
 const name = end?.querySelector<HTMLElement>('.name');
 const outline = name?.querySelector('path')?.getAttribute('d');
-const gl = canvas?.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+const gl = canvas?.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
 
-if (end && canvas && name && outline && gl) {
+const REST = 0.4; // how far the wings stay open on a letter, so that it still looks like a bird
+
+const vertex = `#version 300 es
+  in float corner;
+  in vec4 path;    // where the bird was at the last step, and where it is at this one
+  in vec3 way;     // the direction it looks, and how far its wings are open
+  in vec3 kind;    // its own: when its wings beat, how fast, and how near it seems
+  uniform vec2 page;
+  uniform vec4 time;   // how far between the two steps, the clock, the size of a bird, unused
+  uniform vec4 hand;   // the pointer, how far it reaches, how strongly
+  out float strength;
+  void main() {
+    float air = smoothstep(${REST.toFixed(2)}, 1.0, way.z);
+    float beat = sin(time.y * kind.y + kind.x) * air;
+    float open = way.z;
+    vec2 at = mix(path.xy, path.zw, time.x);
+    vec2 look = way.xy;
+
+    // lean aside
+    vec2 off = at - hand.xy;
+    float far = length(off) + 0.001;
+    float lean = 1.0 - smoothstep(0.0, hand.z, far);
+    lean *= lean * hand.w * (1.0 - air);
+    // a few pixels at most, and least right under the pointer, so that no hole opens there
+    at += off / far * lean * min(1.0, far / (hand.z * 0.34)) * hand.z * 0.17;
+    look = normalize(mix(look, off / far, lean * 0.5));
+    open = mix(open, 0.8, lean * 0.7);
+
+    // a body, and bent wings like a swallow's: out to the elbow and swept back from there
+    vec2 elbow = mix(vec2(0.05, 0.34), vec2(0.34, 0.74 - 0.2 * abs(beat)), open);
+    vec2 tip = mix(vec2(-1.0, 0.42), vec2(-0.5 - 0.22 * beat, 1.62 - 0.7 * abs(beat)), open);
+    vec2 down = vec2(1.0, -1.0);
+    vec2 a = vec2(0.52, 0.1), b = vec2(-0.2, 0.08);
+    vec2 points[18] = vec2[18](
+      vec2(0.95, 0.0), vec2(0.0, 0.2), vec2(0.0, -0.2),   vec2(0.0, 0.2), vec2(-1.1, 0.0), vec2(0.0, -0.2),
+      a, elbow, b,                                        elbow, tip, b,
+      a * down, elbow * down, b * down,                   elbow * down, tip * down, b * down);
+    vec2 p = points[int(corner)] * time.z * mix(1.0, kind.z * 0.92, air);
+    p = vec2(p.x * look.x - p.y * look.y, p.x * look.y + p.y * look.x) + at;
+    gl_Position = vec4(p.x / page.x * 2.0 - 1.0, 1.0 - p.y / page.y * 2.0, 0.0, 1.0);
+    strength = mix(1.0, 0.42 + 0.5 * min(1.0, kind.z), air);
+  }`;
+const fragment = `#version 300 es
+  precision mediump float;
+  in float strength;
+  uniform vec3 ink;
+  out vec4 colour;
+  void main() { colour = vec4(ink * strength, strength); }`;
+
+const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, outline: string, gl: WebGL2RenderingContext, program: WebGLProgram) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LETTERS = 2966; // the width of the drawing in index.astro
+  const LETTERS = 2966, TALL = 729; // the size of the drawing in index.astro
+  const STEP = 1 / 60;
 
-  // One bird, nose to the right: a body and two wings. `beat` goes up and down, `open` folds the wings for landing.
-  const vertex = `#version 300 es
-    in float corner;
-    in vec4 bird;            // x, y, heading, size
-    in vec3 wing;            // beat, open, strength
-    uniform vec2 page;
-    out float strength;
-    void main() {
-      // bent wings, like a swallow: out to the elbow and swept back from there
-      vec2 elbow = mix(vec2(0.05, 0.34), vec2(0.34, 0.74 - 0.2 * abs(wing.x)), wing.y);
-      vec2 tip = mix(vec2(-1.0, 0.42), vec2(-0.5 - 0.22 * wing.x, 1.62 - 0.7 * abs(wing.x)), wing.y);
-      vec2 down = vec2(1.0, -1.0);
-      vec2 a = vec2(0.52, 0.1), b = vec2(-0.2, 0.08);
-      vec2 at[18] = vec2[18](
-        vec2(0.95, 0.0), vec2(0.0, 0.2), vec2(0.0, -0.2),   vec2(0.0, 0.2), vec2(-1.1, 0.0), vec2(0.0, -0.2),
-        a, elbow, b,                                        elbow, tip, b,
-        a * down, elbow * down, b * down,                   elbow * down, tip * down, b * down);
-      vec2 p = at[int(corner)] * bird.w;
-      float c = cos(bird.z), s = sin(bird.z);
-      p = vec2(p.x * c - p.y * s, p.x * s + p.y * c) + bird.xy;
-      gl_Position = vec4(p.x / page.x * 2.0 - 1.0, 1.0 - p.y / page.y * 2.0, 0.0, 1.0);
-      strength = wing.z;
-    }`;
-  const fragment = `#version 300 es
-    precision mediump float;
-    in float strength;
-    uniform vec3 ink;
-    out vec4 colour;
-    void main() { colour = vec4(ink * strength, strength); }`;
-  const program = gl.createProgram()!;
-  for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-    const shader = gl.createShader(kind)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    drawn = true;
-    gl.useProgram(program);
-    const page = gl.getUniformLocation(program, 'page');
-    const ink = gl.getUniformLocation(program, 'ink');
-    const corner = gl.getAttribLocation(program, 'corner');
-    const bird = gl.getAttribLocation(program, 'bird');
-    const wing = gl.getAttribLocation(program, 'wing');
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(18).map((_, i) => i), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(corner);
-    gl.vertexAttribPointer(corner, 1, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    for (const [place, size, offset] of [[bird, 4, 0], [wing, 3, 16]]) {
+  gl.useProgram(program);
+  const uniform = (what: string) => gl.getUniformLocation(program, what);
+  const [page, time, hand, ink] = ['page', 'time', 'hand', 'ink'].map(uniform);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(18).map((_, i) => i), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(gl.getAttribLocation(program, 'corner'));
+  gl.vertexAttribPointer(gl.getAttribLocation(program, 'corner'), 1, gl.FLOAT, false, 0, 0);
+  const perBird = (buffer: WebGLBuffer, stride: number, parts: [string, number, number][]) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const [what, size, offset] of parts) {
+      const place = gl.getAttribLocation(program, what);
       gl.enableVertexAttribArray(place);
-      gl.vertexAttribPointer(place, size, gl.FLOAT, false, 28, offset);
+      gl.vertexAttribPointer(place, size, gl.FLOAT, false, stride, offset);
       gl.vertexAttribDivisor(place, 1);
     }
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  };
+  const own = gl.createBuffer()!, moving = gl.createBuffer()!;
+  perBird(own, 12, [['kind', 3, 0]]);
+  perBird(moving, 28, [['path', 4, 0], ['way', 3, 16]]);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
 
-    let W = 0, H = 0, top = 0; // the size of the page's end, and where the letters begin
-    let count = 0, size = 0;
-    let hx: Float32Array, hy: Float32Array, ha: Float32Array; // where each bird belongs, and which way it looks there
-    let x: Float32Array, y: Float32Array, vx: Float32Array, vy: Float32Array;
-    let phase: Float32Array, pace: Float32Array, open: Float32Array, deep: Float32Array, look: Float32Array;
-    let due: Float32Array; // when it goes home
-    let home: Uint8Array; // it sits in its letter
-    let out: Float32Array;
-    let clock = 0;
-    let cells: Int32Array, next: Int32Array, columns = 0, rows = 0;
-    const CELL = 34;
-    const REST = 0.4; // how far the wings stay open on a letter, so that it still looks like a bird
-    let words = { right: 0, bottom: 0 }; // the text above the letters. The flock goes round it
-    let narrow = false; // on a phone there is no room beside the text, so the flock keeps to the sky under it
-    let brisk = 1; // speeds are for a wide screen; a small one needs less
+  // ---- where everyone belongs
 
-    // Places in the letters: a honeycomb, a little uneven, so that they read as letters and still look alive.
-    const settle = () => {
-      const box = end.getBoundingClientRect();
-      const letters = name.getBoundingClientRect();
-      W = box.width;
-      H = box.height;
-      top = letters.top - box.top;
-      const left = letters.left - box.left;
-      const text = [...end.querySelectorAll('h2, .acts > *')].map((part) => part.getBoundingClientRect());
-      words = {
-        right: Math.max(...text.map((part) => part.right)) - box.left + 26,
-        bottom: Math.max(...text.map((part) => part.bottom)) - box.top + 26,
-      };
-      narrow = words.right > W * 0.72;
-      brisk = Math.max(0.42, Math.min(1, W / 1200));
-      const scale = letters.width / LETTERS;
-      const step = Math.max(3.4, Math.min(8.2, letters.width / 172));
-      size = step * 0.68;
-      const pen = document.createElement('canvas').getContext('2d')!;
-      const shape = new Path2D(outline);
-      const px: number[] = [], py: number[] = [];
-      let odd = 0;
-      for (let ty = step * 0.45; ty < letters.height + step; ty += step * 0.84, odd ^= 1)
-        for (let tx = odd * step * 0.5; tx < letters.width; tx += step) {
-          const ax = tx + (Math.random() - 0.5) * step * 0.3;
-          const ay = ty + (Math.random() - 0.5) * step * 0.3;
-          if (pen.isPointInPath(shape, ax / scale, ay / scale)) px.push(ax + left), py.push(ay + top);
+  let W = 0, H = 0, top = 0; // the size of the page's end, and where the letters begin
+  let count = 0, size = 0;
+  let narrow = false; // on a phone there is no room beside the text, so the flock keeps to the sky under it
+  let brisk = 1; // speeds are for a wide screen; a small one needs less
+  let words = { right: 0, bottom: 0 }; // the text above the letters. The flock goes round it
+  let hx: Float32Array, hy: Float32Array, hc: Float32Array, hs: Float32Array; // its place, and which way it looks there
+  let x: Float32Array, y: Float32Array, vx: Float32Array, vy: Float32Array, px: Float32Array, py: Float32Array;
+  let c: Float32Array, s: Float32Array, open: Float32Array, deep: Float32Array, due: Float32Array;
+  let nx: Float32Array, ny: Float32Array; // what its neighbours made it do
+  let state: Uint8Array; // 0 in the air, 1 folding its wings, 2 at rest
+  let out: Float32Array;
+  const CELL = 34;
+  let columns = 0, rows = 0, cells: Int32Array, next: Int32Array;
+
+  // The letters are painted once, small, and read back: a place is good if there is ink under it. The places form a
+  // honeycomb, a little uneven, so that they read as letters and still look alive.
+  const settle = () => {
+    const box = end.getBoundingClientRect();
+    const letters = name.getBoundingClientRect();
+    const text = [...end.querySelectorAll('h2, .acts > *')].map((part) => part.getBoundingClientRect());
+    W = box.width;
+    H = box.height;
+    top = letters.top - box.top;
+    words = {
+      right: Math.max(...text.map((part) => part.right)) - box.left + 26,
+      bottom: Math.max(...text.map((part) => part.bottom)) - box.top + 26,
+    };
+    narrow = words.right > W * 0.72;
+    brisk = Math.max(0.42, Math.min(1, W / 1200));
+    const left = letters.left - box.left;
+    const step = Math.max(3.4, Math.min(9.6, letters.width / 168));
+    size = step * 0.68;
+
+    const pw = 1200, ph = Math.ceil((pw * TALL) / LETTERS);
+    const paper = document.createElement('canvas');
+    paper.width = pw;
+    paper.height = ph;
+    const pen = paper.getContext('2d', { willReadFrequently: true })!;
+    pen.scale(pw / LETTERS, pw / LETTERS);
+    pen.fill(new Path2D(outline));
+    const dots = pen.getImageData(0, 0, pw, ph).data;
+    const scale = pw / letters.width;
+    const places: number[] = [];
+    let odd = 0;
+    for (let ty = step * 0.45; ty < letters.height + step; ty += step * 0.84, odd ^= 1)
+      for (let tx = odd * step * 0.5; tx < letters.width; tx += step) {
+        const ax = tx + (Math.random() - 0.5) * step * 0.3;
+        const ay = ty + (Math.random() - 0.5) * step * 0.3;
+        const column = (ax * scale) | 0, row = (ay * scale) | 0;
+        if (column >= 0 && row >= 0 && column < pw && row < ph && dots[(row * pw + column) * 4 + 3] > 127) places.push(ax + left, ay + top);
+      }
+    count = places.length / 2;
+    // mixed, so that neighbours in the air are not neighbours in a letter
+    for (let i = count - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      for (const k of [0, 1]) [places[i * 2 + k], places[j * 2 + k]] = [places[j * 2 + k], places[i * 2 + k]];
+    }
+    const list = () => new Float32Array(count);
+    [hx, hy, hc, hs, x, y, vx, vy, px, py, c, s] = Array.from({ length: 12 }, list);
+    [open, deep, due, nx, ny] = Array.from({ length: 5 }, list);
+    state = new Uint8Array(count);
+    next = new Int32Array(count);
+    out = new Float32Array(count * 7);
+    const kinds = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      hx[i] = places[i * 2];
+      hy[i] = places[i * 2 + 1];
+      const side = -0.5 + (Math.random() - 0.5) * 1.5;
+      hc[i] = Math.cos(side);
+      hs[i] = Math.sin(side);
+      deep[i] = 0.72 + Math.random() * 0.62;
+      kinds.set([Math.random() * 6.28, 13 + Math.random() * 9, deep[i]], i * 3);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, own);
+    gl.bufferData(gl.ARRAY_BUFFER, kinds, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, moving);
+    gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW);
+    columns = Math.ceil(W / CELL) + 8;
+    rows = Math.ceil(H / CELL) + 8;
+    cells = new Int32Array(columns * rows);
+    const sharp = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * sharp);
+    canvas.height = Math.round(H * sharp);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(page, W, H);
+    paint();
+  };
+  const paint = () => {
+    const [r, g, b] = getComputedStyle(end).color.match(/[\d.]+/g)!.map(Number);
+    gl.uniform3f(ink, r / 255, g / 255, b / 255);
+  };
+
+  // ---- the flight
+
+  let clock = 0;
+  let flying = 0; // how many are not at rest yet
+
+  const perch = () => {
+    x.set(hx), y.set(hy), px.set(hx), py.set(hy), c.set(hc), s.set(hs);
+    open.fill(REST);
+    state.fill(2);
+    flying = 0;
+    send();
+  };
+  // They come in from the right, behind one another, and go home from the first letter to the last.
+  const arrive = () => {
+    clock = 0;
+    state.fill(0);
+    open.fill(1);
+    flying = count;
+    for (let i = 0; i < count; i++) {
+      const back = Math.random();
+      x[i] = px[i] = W + 20 + back * Math.min(W, 900) * 0.75;
+      y[i] = py[i] = narrow ? words.bottom + Math.random() * (H - words.bottom) * 0.7 : H * 0.34 + (Math.random() - 0.5) * H * 0.5 * (0.4 + back);
+      vx[i] = (-300 - Math.random() * 80) * brisk;
+      vy[i] = (Math.random() - 0.5) * 60;
+      c[i] = -1;
+      s[i] = 0;
+      due[i] = 2.1 + (hx[i] / W) * 1.1 + Math.random() * 0.8;
+    }
+  };
+  // A click sends everyone up. Those next to it go first.
+  const rise = (fromX: number, fromY: number) => {
+    for (let i = 0; i < count; i++) {
+      if (state[i] === 0) continue;
+      const dx = x[i] - fromX, dy = y[i] - fromY;
+      const far = Math.sqrt(dx * dx + dy * dy) + 1;
+      const speed = (170 + Math.random() * 170) * brisk;
+      vx[i] = (dx / far) * speed + (Math.random() - 0.5) * 80;
+      vy[i] = (dy / far) * speed * 0.6 - (120 + Math.random() * 120) * brisk;
+      state[i] = 0;
+      flying++;
+      due[i] = clock + 0.7 + (far / W) * 0.5 + Math.random() * 0.6;
+    }
+  };
+
+  let turn = 0;
+  const step = () => {
+    clock += STEP;
+    turn ^= 1;
+    const t = clock, dt = STEP;
+    // what the flock follows: a slow figure that starts at the right and sweeps down over the letters
+    const room = narrow ? 0 : words.right;
+    const lx = (room + W) / 2 + Math.cos(t * 1.5 + 0.4) * (W - room) * 0.3;
+    const ly = narrow ? words.bottom + (H - words.bottom) * (0.42 + Math.sin(t * 2.3) * 0.2) : H * 0.44 + Math.sin(t * 2.3) * H * 0.2;
+    const most = 430 * Math.sqrt(brisk), least = 170 * brisk, fast = 700 * Math.sqrt(brisk);
+    const pullOf = 240 * brisk, pullBy = 560 * (narrow ? 1 : brisk);
+    cells.fill(-1);
+    for (let i = 0; i < count; i++) {
+      if (state[i] || t > due[i]) continue;
+      const column = Math.max(0, Math.min(columns - 1, Math.floor(x[i] / CELL) + 4));
+      const row = Math.max(0, Math.min(rows - 1, Math.floor(y[i] / CELL) + 4));
+      const cell = column + columns * row;
+      next[i] = cells[cell];
+      cells[cell] = i;
+    }
+    for (let i = 0; i < count; i++) {
+      const sat = state[i];
+      if (sat === 2) continue;
+      const ox = (px[i] = x[i]), oy = (py[i] = y[i]);
+      if (sat === 1) {
+        // glide the last pixels, fold the wings, turn to its resting side, and then not move again
+        x[i] += (hx[i] - ox) * 0.2;
+        y[i] += (hy[i] - oy) * 0.2;
+        open[i] += (REST - open[i]) * 0.16;
+        c[i] += (hc[i] - c[i]) * 0.16;
+        s[i] += (hs[i] - s[i]) * 0.16;
+        const long = 1 / (Math.sqrt(c[i] * c[i] + s[i] * s[i]) || 1);
+        c[i] *= long;
+        s[i] *= long;
+        if (Math.abs(open[i] - REST) < 0.004 && Math.abs(hx[i] - x[i]) + Math.abs(hy[i] - y[i]) < 0.04 && Math.abs(hc[i] - c[i]) + Math.abs(hs[i] - s[i]) < 0.02) {
+          x[i] = px[i] = hx[i];
+          y[i] = py[i] = hy[i];
+          c[i] = hc[i];
+          s[i] = hs[i];
+          open[i] = REST;
+          state[i] = 2;
+          flying--;
         }
-      count = px.length;
-      // mixed, so that neighbours in the air are not neighbours in a letter
-      for (let i = count - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [px[i], px[j]] = [px[j], px[i]];
-        [py[i], py[j]] = [py[j], py[i]];
+        continue;
       }
-      hx = Float32Array.from(px);
-      hy = Float32Array.from(py);
-      const make = (fill: () => number) => new Float32Array(count).map(fill);
-      ha = make(() => -0.5 + (Math.random() - 0.5) * 1.5);
-      [x, y, vx, vy, due, open] = Array.from({ length: 6 }, () => new Float32Array(count));
-      phase = make(() => Math.random() * 6.28);
-      pace = make(() => 13 + Math.random() * 9);
-      deep = make(() => 0.72 + Math.random() * 0.62);
-      look = make(() => 3.14);
-      home = new Uint8Array(count);
-      out = new Float32Array(count * 7);
-      columns = Math.ceil(W / CELL) + 8;
-      rows = Math.ceil(H / CELL) + 8;
-      cells = new Int32Array(columns * rows);
-      next = new Int32Array(count);
-      const sharp = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(W * sharp);
-      canvas.height = Math.round(H * sharp);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(page, W, H);
-      paint();
-    };
-    const paint = () => {
-      const [r, g, b] = getComputedStyle(end).color.match(/[\d.]+/g)!.map(Number);
-      gl.uniform3f(ink, r / 255, g / 255, b / 255);
-    };
-
-    const perch = () => {
-      x.set(hx);
-      y.set(hy);
-      look.set(ha);
-      open.fill(REST);
-      home.fill(1);
-    };
-    // They come in from the right, behind one another, and go home from the first letter to the last.
-    const arrive = () => {
-      clock = 0;
-      home.fill(0);
-      open.fill(1);
-      for (let i = 0; i < count; i++) {
-        const back = Math.random();
-        x[i] = W + 20 + back * Math.min(W, 900) * 0.75;
-        y[i] = narrow ? words.bottom + Math.random() * (H - words.bottom) * 0.7 : H * 0.34 + (Math.random() - 0.5) * H * 0.5 * (0.4 + back);
-        vx[i] = (-300 - Math.random() * 80) * brisk;
-        vy[i] = (Math.random() - 0.5) * 60;
-        due[i] = 2.1 + (hx[i] / W) * 1.1 + Math.random() * 0.8;
-      }
-    };
-    const scare = (i: number, fromX: number, fromY: number, wait: number) => {
-      const away = Math.atan2(y[i] - fromY, x[i] - fromX) + (Math.random() - 0.5) * 1.1;
-      const speed = (190 + Math.random() * 210) * brisk;
-      vx[i] = Math.cos(away) * speed;
-      vy[i] = Math.sin(away) * speed - 120 * brisk;
-      home[i] = 0;
-      due[i] = clock + wait + Math.random() * 0.7;
-    };
-
-    const move = (dt: number) => {
-      clock += dt;
-      // what the flock follows: a slow figure that starts at the right and sweeps down over the letters
-      const t = clock;
-      const room = narrow ? 0 : words.right;
-      const lx = (room + W) / 2 + Math.cos(t * 1.5 + 0.4) * (W - room) * 0.3;
-      const ly = narrow ? words.bottom + (H - words.bottom) * (0.42 + Math.sin(t * 2.3) * 0.2) : H * 0.44 + Math.sin(t * 2.3) * H * 0.2;
-      cells.fill(-1);
-      for (let i = 0; i < count; i++) {
-        if (home[i]) continue;
-        const c = Math.max(0, Math.min(columns - 1, Math.floor(x[i] / CELL) + 4)) + columns * Math.max(0, Math.min(rows - 1, Math.floor(y[i] / CELL) + 4));
-        next[i] = cells[c];
-        cells[c] = i;
-      }
-      for (let i = 0; i < count; i++) {
-        if (home[i]) {
-          // now and then one stretches its wings
-          if (open[i] > REST) open[i] = Math.max(REST, open[i] - dt * 2.4);
-          else if (Math.random() < dt * 0.014) open[i] = 1;
-          phase[i] += dt * pace[i] * 1.5;
+      let ax = 0, ay = 0;
+      const landing = t > due[i];
+      if (landing) {
+        const dx = hx[i] - ox, dy = hy[i] - oy;
+        const far = Math.sqrt(dx * dx + dy * dy) + 0.001;
+        if (far < 7 || t - due[i] > 3) {
+          state[i] = 1;
           continue;
         }
-        const px = x[i], py = y[i];
-        let ax = 0, ay = 0;
-        const landing = clock > due[i];
-        if (landing) {
-          const dx = hx[i] - px, dy = hy[i] - py;
-          const far = Math.hypot(dx, dy);
-          const late = Math.min(1, (clock - due[i]) * 1.4);
-          if (far < 1.6 || clock - due[i] > 2.6) {
-            x[i] = hx[i];
-            y[i] = hy[i];
-            home[i] = 1;
-            continue;
-          }
-          const want = Math.min(640, 60 + far * 4.4);
-          const pull = 5 + 9 * late;
-          ax = ((dx / far) * want - vx[i]) * pull;
-          ay = ((dy / far) * want - vy[i]) * pull;
-          open[i] = Math.min(1, REST + far / 60);
-        } else {
-          open[i] = Math.min(1, open[i] + dt * 8);
-          // follow
-          const dx = lx - px, dy = ly - py;
-          const far = Math.hypot(dx, dy) + 1;
-          const pull = Math.min(1.9, far / (240 * brisk)) * 560 * (narrow ? 1 : brisk);
-          ax += (dx / far) * pull;
-          ay += (dy / far) * pull;
-          // turn with the birds nearby, and don't touch them
-          const gx = Math.floor(px / CELL) + 4, gy = Math.floor(py / CELL) + 4;
-          // of the squares around it, the three on the side where it is closest to the edge
-          const sideX = px / CELL - Math.floor(px / CELL) > 0.5 ? 1 : -1, sideY = py / CELL - Math.floor(py / CELL) > 0.5 ? 1 : -1;
-          let seen = 0, sx = 0, sy = 0;
+        const want = Math.min(640, 50 + far * 4.6);
+        const pull = 5 + 9 * Math.min(1, (t - due[i]) * 1.4);
+        ax = ((dx / far) * want - vx[i]) * pull;
+        ay = ((dy / far) * want - vy[i]) * pull;
+        open[i] = Math.min(1, 0.62 + far / 90);
+      } else {
+        open[i] = Math.min(1, open[i] + dt * 8);
+        const dx = lx - ox, dy = ly - oy;
+        const far = Math.sqrt(dx * dx + dy * dy) + 1;
+        const pull = (Math.min(1.9, far / pullOf) * pullBy) / far;
+        ax = dx * pull;
+        ay = dy * pull;
+        // It turns with the birds nearby and keeps its distance. Half of the flock looks round at each step, the other half
+        // at the next, which nobody can see and halves the work.
+        if ((i & 1) === turn) {
+          const fx = ox / CELL, fy = oy / CELL;
+          const gx = Math.floor(fx) + 4, gy = Math.floor(fy) + 4;
+          const sideX = fx - Math.floor(fx) > 0.5 ? 1 : -1, sideY = fy - Math.floor(fy) > 0.5 ? 1 : -1;
+          let seen = 0, sx = 0, sy = 0, qx = 0, qy = 0;
           for (let r = 0; r < 4; r++) {
             const cx = gx + (r & 1) * sideX, cy = gy + (r >> 1) * sideY;
             if (cx < 0 || cy < 0 || cx >= columns || cy >= rows) continue;
@@ -244,146 +307,209 @@ if (end && canvas && name && outline && gl) {
               seen++;
               sx += vx[j];
               sy += vy[j];
-              const ox = px - x[j], oy = py - y[j];
-              const near = ox * ox + oy * oy;
+              const ex = ox - x[j], ey = oy - y[j];
+              const near = ex * ex + ey * ey;
               if (near < 640) {
-                ax += (ox / (near + 12)) * 5200;
-                ay += (oy / (near + 12)) * 5200;
+                const push = 5200 / (near + 12);
+                qx += ex * push;
+                qy += ey * push;
               }
             }
           }
           if (seen) {
-            ax += (sx / seen - vx[i]) * 2.6;
-            ay += (sy / seen - vy[i]) * 2.6;
+            qx += (sx / seen - vx[i]) * 2.6;
+            qy += (sy / seen - vy[i]) * 2.6;
           }
-          // the air is never still
-          ax += Math.sin(py * 0.011 + t * 2.1 + deep[i] * 5) * 210 * brisk;
-          ay += Math.cos(px * 0.009 - t * 1.7 + deep[i] * 4) * 210 * brisk;
+          nx[i] = qx;
+          ny[i] = qy;
         }
-        // round the text, not across it: the closer, the stronger. And not out through the top
-        if (narrow) {
-          const deep = (words.bottom + 34 - py) / 34;
-          if (deep > 0) ay += Math.min(3, deep) * 900;
-        } else {
-          const inX = (words.right + 130 - px) / 130, inY = (words.bottom + 110 - py) / 110;
-          if (inX > 0 && inY > 0) {
-            const push = Math.min(1.6, inX) * Math.min(1.6, inY);
-            ay += push * 1500;
-            if (!landing) ax += push * 700;
-          }
-        }
-        if (py < 90) ay += (90 - py) * 16;
-        if (!landing) {
-          const wall = narrow ? 70 : 40;
-          if (px < wall) ax += (wall - px) * 34;
-          if (px > W - wall && t > 1.6) ax -= Math.min(90, px - W + wall) * (narrow ? 30 : 6);
-        }
-        vx[i] += ax * dt;
-        vy[i] += ay * dt;
-        const speed = Math.hypot(vx[i], vy[i]) + 0.01;
-        const most = (landing ? 700 : 430) * Math.sqrt(brisk);
-        const least = landing ? 0 : 170 * brisk;
-        const keep = speed > most ? most / speed : speed < least ? least / speed : 1;
-        vx[i] *= keep;
-        vy[i] *= keep;
-        x[i] += vx[i] * dt;
-        y[i] += vy[i] * dt;
-        phase[i] += dt * pace[i] * (landing ? 1.5 : 1);
+        ax += nx[i] + Math.sin(oy * 0.011 + t * 2.1 + deep[i] * 5) * 210 * brisk;
+        ay += ny[i] + Math.cos(ox * 0.009 - t * 1.7 + deep[i] * 4) * 210 * brisk;
+        const wall = narrow ? 70 : 40;
+        if (ox < wall) ax += (wall - ox) * 34;
+        if (ox > W - wall && t > 1.6) ax -= Math.min(90, ox - W + wall) * (narrow ? 30 : 6);
       }
-    };
-    const draw = () => {
-      for (let i = 0, o = 0; i < count; i++) {
-        // it looks where it flies, and turns to its resting side over the last few pixels
-        const aim = home[i] ? ha[i] : Math.atan2(vy[i], vx[i]);
-        let turn = aim - look[i];
-        turn -= Math.round(turn / 6.2832) * 6.2832;
-        look[i] += turn * (home[i] ? 0.2 : 0.35);
-        const air = home[i] ? 0 : 1;
-        const beat = home[i] && open[i] <= REST ? 0 : Math.sin(phase[i]);
-        out[o++] = x[i];
-        out[o++] = y[i] - (home[i] ? (open[i] - REST) * 3 : 0);
-        out[o++] = look[i];
-        out[o++] = size * (1 + (deep[i] - 1) * air * Math.min(1, open[i])) * (air ? 0.92 : 1);
-        out[o++] = beat;
-        out[o++] = open[i];
-        out[o++] = air ? 0.42 + 0.5 * Math.min(1, deep[i]) : 1;
-      }
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, count);
-    };
-
-    let running = false;
-    let last = 0;
-    const frame = (now: number) => {
-      if (!running) return;
-      // a slow device draws less often, but the flight takes the same time: several small steps make up for it
-      for (let left = Math.min(0.14, (now - last) / 1000 || 0.016); left > 0.001; left -= 0.034) move(Math.min(0.034, left));
-      last = now;
-      draw();
-      requestAnimationFrame(frame);
-    };
-    const run = (on: boolean) => {
-      if (on === running) return;
-      running = on;
-      last = performance.now();
-      if (on) requestAnimationFrame(frame);
-    };
-
-    settle();
-    perch();
-    draw();
-
-    if (!calm) {
-      // They are on their way as soon as the letters come into view, and again on every later visit.
-      let away = true;
-      new IntersectionObserver(([entry]) => {
-        const seen = entry.intersectionRatio;
-        if (seen > 0.25 && away) {
-          away = false;
-          arrive();
-          run(true);
-        } else if (seen === 0) {
-          away = true;
-          run(false);
-          home.fill(0);
-          x.fill(-999); // nothing to see until they come
-          draw();
+      // round the text, not across it: the closer, the stronger. And not out through the top
+      if (narrow) {
+        const into = (words.bottom + 34 - oy) / 34;
+        if (into > 0) ay += Math.min(3, into) * 900;
+      } else {
+        const inX = (words.right + 130 - ox) / 130, inY = (words.bottom + 110 - oy) / 110;
+        if (inX > 0 && inY > 0) {
+          const push = Math.min(1.6, inX) * Math.min(1.6, inY);
+          ay += push * 1500;
+          if (!landing) ax += push * 700;
         }
-      }, { threshold: [0, 0.25, 0.5] }).observe(name);
+      }
+      if (oy < 90) ay += (90 - oy) * 16;
 
-      const near = (event: PointerEvent, reach: number, wait: number) => {
-        if (!running) return;
+      let ux = vx[i] + ax * dt, uy = vy[i] + ay * dt;
+      const speed = Math.sqrt(ux * ux + uy * uy) + 0.01;
+      const cap = landing ? fast : most;
+      const keep = speed > cap ? cap / speed : !landing && speed < least ? least / speed : 1;
+      ux *= keep;
+      uy *= keep;
+      vx[i] = ux;
+      vy[i] = uy;
+      x[i] = ox + ux * dt;
+      y[i] = oy + uy * dt;
+      // it looks where it flies, and takes a moment to turn
+      const quick = 0.3 / (speed * keep);
+      const dc = c[i] * 0.7 + ux * quick, ds = s[i] * 0.7 + uy * quick;
+      const long = 1 / (Math.sqrt(dc * dc + ds * ds) || 1);
+      c[i] = dc * long;
+      s[i] = ds * long;
+    }
+  };
+
+  // ---- the drawing
+
+  const send = () => {
+    for (let i = 0, o = 0; i < count; i++) {
+      out[o++] = px[i];
+      out[o++] = py[i];
+      out[o++] = x[i];
+      out[o++] = y[i];
+      out[o++] = c[i];
+      out[o++] = s[i];
+      out[o++] = open[i];
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, moving);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, out);
+  };
+  const pointer = { x: 0, y: 0, atX: 0, atY: 0, strength: 0, over: false };
+  const reach = () => Math.max(26, Math.min(84, W * 0.05));
+  const draw = (between: number) => {
+    gl.uniform4f(time, between, clock + (between - 1) * STEP, size, 0);
+    gl.uniform4f(hand, pointer.x, pointer.y, reach(), pointer.strength);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, count);
+  };
+
+  let running = false;
+  let last = 0;
+  let owed = 0; // time that has passed and has not been flown yet
+  const frame = (now: number) => {
+    if (!running) return;
+    const passed = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (flying) {
+      owed += passed;
+      let stepped = false;
+      for (; owed >= STEP; owed -= STEP) {
+        step();
+        stepped = true;
+      }
+      if (stepped) send();
+    }
+    // the place that pushes follows the pointer softly, and lets go softly
+    const soft = 1 - Math.exp(-passed * 18);
+    pointer.x += (pointer.atX - pointer.x) * soft;
+    pointer.y += (pointer.atY - pointer.y) * soft;
+    pointer.strength += ((pointer.over ? 1 : 0) - pointer.strength) * (1 - Math.exp(-passed * (pointer.over ? 14 : 8)));
+    const still = !flying && (pointer.over ? Math.abs(pointer.atX - pointer.x) + Math.abs(pointer.atY - pointer.y) < 0.1 && pointer.strength > 0.995 : pointer.strength < 0.004);
+    if (still && !pointer.over) pointer.strength = 0;
+    draw(flying ? owed / STEP : 1);
+    if (still) running = false; // nothing changes any more, so nothing runs
+    else requestAnimationFrame(frame);
+  };
+  const wake = () => {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  };
+
+  settle();
+  perch();
+  draw(1);
+
+  if (!calm) {
+    // They are on their way as soon as the letters come into view. Scrolling off and back shows the name as it was; only
+    // after a while away do they come in again.
+    let gone = -Infinity;
+    let seen = false;
+    new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio > 0.25 && !seen) {
+        seen = true;
+        if (performance.now() - gone > 20_000 || gone === -Infinity) arrive();
+        wake();
+      } else if (!entry.isIntersecting && seen) {
+        seen = false;
+        gone = performance.now();
+        running = false;
+        pointer.over = false;
+        pointer.strength = 0;
+        perch();
+        draw(1);
+      } else if (!seen && gone === -Infinity) {
+        gl.clear(gl.COLOR_BUFFER_BIT); // nothing to see until they come
+      }
+    }, { threshold: [0, 0.05, 0.25] }).observe(name);
+
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      addEventListener('pointermove', (event) => {
+        if (!seen || event.pointerType !== 'mouse') return;
         const box = canvas.getBoundingClientRect();
-        const px = event.clientX - box.left, py = event.clientY - box.top;
-        if (py < top - reach) return;
-        for (let i = 0; i < count; i++) {
-          if (!home[i]) continue;
-          const dx = x[i] - px, dy = y[i] - py;
-          if (dx * dx + dy * dy < reach * reach) scare(i, px, py, wait);
-        }
-      };
-      addEventListener('pointermove', (event) => event.pointerType === 'mouse' && near(event, Math.max(34, W * 0.036), 0.35), { passive: true });
-      end.addEventListener('click', (event) => {
-        if (!(event.target as Element).closest('a, button') && event.clientY > name.getBoundingClientRect().top) near(event as PointerEvent, W, 1.1);
+        const atX = event.clientX - box.left, atY = event.clientY - box.top;
+        const over = atY > top - reach() * 0.6 && atY < H && atX > 0 && atX < W;
+        if (!over && !pointer.over) return;
+        if (over && pointer.strength < 0.02) (pointer.x = atX), (pointer.y = atY); // appear there, don't fly over from the last place
+        if (over) (pointer.atX = atX), (pointer.atY = atY);
+        pointer.over = over;
+        wake();
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => {
+        pointer.over = false;
+        if (seen) wake();
       });
     }
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      paint();
-      if (!running) draw();
-    });
-    new ResizeObserver(() => {
-      if (Math.abs(end.getBoundingClientRect().width - W) < 1 && Math.abs(end.getBoundingClientRect().height - H) < 2) return;
-      settle();
-      perch();
-      draw();
-    }).observe(end);
-    canvas.addEventListener('webglcontextlost', () => {
-      run(false);
-      end.classList.add('still');
+    end.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a, button')) return;
+      const box = canvas.getBoundingClientRect();
+      if (event.clientY - box.top < top) return;
+      rise(event.clientX - box.left, event.clientY - box.top);
+      wake();
     });
   }
-}
-if (!drawn) end?.classList.add('still');
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    paint();
+    draw(1);
+  });
+  let resized = 0;
+  new ResizeObserver(() => {
+    clearTimeout(resized);
+    resized = window.setTimeout(() => {
+      const box = end.getBoundingClientRect();
+      if (Math.abs(box.width - W) < 1 && Math.abs(box.height - H) < 2) return;
+      settle();
+      perch();
+      draw(1);
+    }, 160);
+  }).observe(end);
+  canvas.addEventListener('webglcontextlost', () => {
+    running = false;
+    end.classList.add('still');
+  });
+};
+
+// The graphics card gets its instructions ready in the background, so that scrolling doesn't wait for it.
+if (end && canvas && name && outline && gl) {
+  const program = gl.createProgram()!;
+  for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(kind)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  const later = gl.getExtension('KHR_parallel_shader_compile');
+  const ready = () => {
+    if (later && !gl.getProgramParameter(program, later.COMPLETION_STATUS_KHR)) return void setTimeout(ready, 20);
+    if (gl.getProgramParameter(program, gl.LINK_STATUS)) start(end, canvas, name, outline, gl, program);
+    else end.classList.add('still');
+  };
+  ready();
+} else end?.classList.add('still');
+
 export {};
