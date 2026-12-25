@@ -1,10 +1,10 @@
 // The end of the page. A flock comes in from the right, turns together the way starlings do, and lands as my name. A pointer
-// going over it makes the birds there flutter up and settle again; a click sends the whole flock up. In between it sits
-// almost still: now and then one of them stretches its wings.
+// going over it makes the birds there flutter up and settle again; a click sends the whole flock up. In between, about one
+// in six is turning to the side, shuffling over a little and turning back, and now and then one stretches its wings.
 //
 // The flight is worked out here sixty times a second, whatever the screen's own speed, and the graphics card fills in the
-// moments between. While nobody moves, nothing runs. Without WebGL, or for visitors who prefer less motion, the name is
-// simply there.
+// moments between. What the sitting birds do happens on the graphics card alone. Nothing runs while the name is out of sight.
+// Without WebGL, or for visitors who prefer less motion, the name is simply there.
 
 const end = document.querySelector<HTMLElement>('.end');
 const canvas = end?.querySelector('canvas');
@@ -20,7 +20,7 @@ const vertex = `#version 300 es
   in vec3 way;     // the direction it looks, and how far its wings are open
   in vec3 kind;    // its own: when its wings beat, how fast, and how near it seems
   uniform vec2 page;
-  uniform vec4 time;   // how far between the two steps, the clock, the size of a bird, unused
+  uniform vec4 time;   // how far between the two steps, the clock of the flight, the size of a bird, the seconds it has been here
   out float strength;
   void main() {
     float air = smoothstep(${REST.toFixed(2)}, 1.0, way.z);
@@ -28,6 +28,22 @@ const vertex = `#version 300 es
     float open = way.z;
     vec2 at = mix(path.xy, path.zw, time.x);
     vec2 look = way.xy;
+
+    // Sitting there. Every bird has its own rhythm: once in eight to thirteen seconds it turns to one side, a quarter turn at
+    // most, shuffles over, stays like that for a moment and turns back. The side and how far are different each time.
+    float sits = 1.0 - smoothstep(${REST.toFixed(2)}, ${(REST + 0.12).toFixed(2)}, way.z);
+    float every = 8.0 + 5.0 * fract(kind.x * 7.31);
+    float rounds = time.w / every + fract(kind.x * 3.77);
+    float since = fract(rounds) * every;
+    float lasts = 1.5 + 0.9 * fract(kind.y * 5.1);
+    float turned = smoothstep(0.0, 0.42, since) * (1.0 - smoothstep(lasts - 0.55, lasts, since)) * sits;
+    float dice = fract(sin(floor(rounds) * 12.9898 + kind.x * 78.233) * 43758.5453);
+    float side = dice < 0.5 ? -1.0 : 1.0;
+    float angle = side * 1.5708 * (0.4 + 0.6 * fract(dice * 7.0)) * turned;
+    vec2 across = vec2(-look.y, look.x);
+    at += across * side * turned * time.z * (0.32 + 0.1 * sin(since * 5.0));
+    look = vec2(look.x * cos(angle) - look.y * sin(angle), look.x * sin(angle) + look.y * cos(angle));
+    open += 0.2 * smoothstep(0.0, 0.16, since) * (1.0 - smoothstep(0.2, 0.55, since)) * sits;
 
     // a body, and bent wings like a swallow's: out to the elbow and swept back from there
     vec2 elbow = mix(vec2(0.05, 0.34), vec2(0.34, 0.74 - 0.2 * abs(beat)), open);
@@ -441,11 +457,12 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
   };
   const pointer = { x: 0, y: 0, atX: 0, atY: 0, over: false, moved: false };
   const draw = (between: number) => {
-    gl.uniform4f(time, between, clock + (between - 1) * STEP, size, 0);
+    gl.uniform4f(time, between, clock + (between - 1) * STEP, size, calm ? 0 : (performance.now() - born) / 1000);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, count);
   };
 
+  const born = performance.now();
   let running = false;
   let last = 0;
   let owed = 0; // time that has passed and has not been flown yet
@@ -469,10 +486,11 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
       if (stepped) send();
     }
     draw(flying ? owed / STEP : 1);
-    if (flying) return void requestAnimationFrame(frame);
-    running = false; // nothing changes any more, so nothing runs
-    rate = 1;
-    owed = 0;
+    if (!flying) {
+      rate = 1;
+      owed = 0;
+    }
+    requestAnimationFrame(frame);
   };
   const wake = () => {
     if (running) return;
