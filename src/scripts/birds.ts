@@ -1,9 +1,10 @@
-// The end of the page. A flock comes in from the right, turns together the way starlings do, and lands as my name. There it
-// sits still. A pointer going over it only makes the birds lean aside a little; a click sends the whole flock up.
+// The end of the page. A flock comes in from the right, turns together the way starlings do, and lands as my name. A pointer
+// going over it makes the birds there flutter up and settle again; a click sends the whole flock up. In between it sits
+// almost still: now and then one of them stretches its wings.
 //
 // The flight is worked out here sixty times a second, whatever the screen's own speed, and the graphics card fills in the
-// moments between. Leaning aside happens on the graphics card alone. Once everyone has landed nothing runs at all, until a
-// pointer comes by. Without WebGL, or for visitors who prefer less motion, the name is simply there.
+// moments between. While nobody moves, nothing runs. Without WebGL, or for visitors who prefer less motion, the name is
+// simply there.
 
 const end = document.querySelector<HTMLElement>('.end');
 const canvas = end?.querySelector('canvas');
@@ -20,7 +21,6 @@ const vertex = `#version 300 es
   in vec3 kind;    // its own: when its wings beat, how fast, and how near it seems
   uniform vec2 page;
   uniform vec4 time;   // how far between the two steps, the clock, the size of a bird, unused
-  uniform vec4 hand;   // the pointer, how far it reaches, how strongly
   out float strength;
   void main() {
     float air = smoothstep(${REST.toFixed(2)}, 1.0, way.z);
@@ -28,16 +28,6 @@ const vertex = `#version 300 es
     float open = way.z;
     vec2 at = mix(path.xy, path.zw, time.x);
     vec2 look = way.xy;
-
-    // lean aside
-    vec2 off = at - hand.xy;
-    float far = length(off) + 0.001;
-    float lean = 1.0 - smoothstep(0.0, hand.z, far);
-    lean *= lean * hand.w * (1.0 - air);
-    // a few pixels at most, and least right under the pointer, so that no hole opens there
-    at += off / far * lean * min(1.0, far / (hand.z * 0.34)) * hand.z * 0.17;
-    look = normalize(mix(look, off / far, lean * 0.5));
-    open = mix(open, 0.8, lean * 0.7);
 
     // a body, and bent wings like a swallow's: out to the elbow and swept back from there
     vec2 elbow = mix(vec2(0.05, 0.34), vec2(0.34, 0.74 - 0.2 * abs(beat)), open);
@@ -67,7 +57,7 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
 
   gl.useProgram(program);
   const uniform = (what: string) => gl.getUniformLocation(program, what);
-  const [page, time, hand, ink] = ['page', 'time', 'hand', 'ink'].map(uniform);
+  const [page, time, ink] = ['page', 'time', 'ink'].map(uniform);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(18).map((_, i) => i), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(gl.getAttribLocation(program, 'corner'));
@@ -99,7 +89,8 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
   let x: Float32Array, y: Float32Array, vx: Float32Array, vy: Float32Array, px: Float32Array, py: Float32Array;
   let c: Float32Array, s: Float32Array, open: Float32Array, deep: Float32Array, due: Float32Array;
   let nx: Float32Array, ny: Float32Array; // what its neighbours made it do
-  let state: Uint8Array; // 0 in the air, 1 folding its wings, 2 at rest
+  let state: Uint8Array; // 0 in the air, 1 folding its wings, 2 at rest, 3 stretching its wings
+  let alone: Uint8Array; // it only fluttered up, so it doesn't follow the flock
   let out: Float32Array;
   const CELL = 34;
   let columns = 0, rows = 0, cells: Int32Array, next: Int32Array;
@@ -151,6 +142,7 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
     [hx, hy, hc, hs, x, y, vx, vy, px, py, c, s] = Array.from({ length: 12 }, list);
     [open, deep, due, nx, ny] = Array.from({ length: 5 }, list);
     state = new Uint8Array(count);
+    alone = new Uint8Array(count);
     next = new Int32Array(count);
     out = new Float32Array(count * 7);
     const kinds = new Float32Array(count * 3);
@@ -186,6 +178,7 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
 
   let clock = 0;
   let flying = 0; // how many are not at rest yet
+  let rate = 1; // the first flight is played a fifth faster than it was drawn up
 
   const perch = () => {
     x.set(hx), y.set(hy), px.set(hx), py.set(hy), c.set(hc), s.set(hs);
@@ -197,7 +190,9 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
   // They come in from the right, behind one another, and go home from the first letter to the last.
   const arrive = () => {
     clock = 0;
+    rate = 1.2;
     state.fill(0);
+    alone.fill(0);
     open.fill(1);
     flying = count;
     for (let i = 0; i < count; i++) {
@@ -215,15 +210,62 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
   const rise = (fromX: number, fromY: number) => {
     for (let i = 0; i < count; i++) {
       if (state[i] === 0) continue;
+      if (state[i] === 2) flying++;
+      alone[i] = 0;
       const dx = x[i] - fromX, dy = y[i] - fromY;
       const far = Math.sqrt(dx * dx + dy * dy) + 1;
       const speed = (170 + Math.random() * 170) * brisk;
       vx[i] = (dx / far) * speed + (Math.random() - 0.5) * 80;
       vy[i] = (dy / far) * speed * 0.6 - (120 + Math.random() * 120) * brisk;
       state[i] = 0;
-      flying++;
       due[i] = clock + 0.7 + (far / W) * 0.5 + Math.random() * 0.6;
     }
+  };
+
+  // A pointer passing by: those in its way flutter up, a body length or a few, and come straight back down.
+  const reach = () => Math.max(20, Math.min(52, W * 0.031));
+  const flutter = (i: number, dx: number, dy: number, force: number) => {
+    if (state[i] === 0) return;
+    if (state[i] === 2) flying++;
+    const far = Math.sqrt(dx * dx + dy * dy) + 1;
+    const speed = (100 + Math.random() * 150) * force;
+    vx[i] = (dx / far) * speed + (Math.random() - 0.5) * 70 * force;
+    vy[i] = (dy / far) * speed * 0.8 - (50 + Math.random() * 80) * force;
+    state[i] = 0;
+    alone[i] = 1;
+    due[i] = clock + 0.14 + Math.random() * 0.32;
+  };
+  const pass = (fromX: number, fromY: number, toX: number, toY: number) => {
+    // everyone close to the line the pointer drew since the last look, so that a fast one misses nobody
+    const lx = toX - fromX, ly = toY - fromY;
+    const long = lx * lx + ly * ly || 1;
+    const near = reach();
+    for (let i = 0; i < count; i++) {
+      if (state[i] === 0) continue;
+      const along = Math.max(0, Math.min(1, ((x[i] - fromX) * lx + (y[i] - fromY) * ly) / long));
+      const dx = x[i] - fromX - lx * along, dy = y[i] - fromY - ly * along;
+      const far = dx * dx + dy * dy;
+      if (far < near * near) flutter(i, dx, dy, (1.15 - 0.55 * Math.sqrt(far) / near) * Math.max(0.6, brisk));
+    }
+  };
+  // Left alone, one of them stretches its wings, sometimes the ones beside it as well, and rarely one hops.
+  const stretch = (i: number, wait: number) => {
+    if (state[i] !== 2) return;
+    flying++;
+    state[i] = 3;
+    due[i] = clock + wait;
+  };
+  const stir = () => {
+    if (!count || flying > 12) return;
+    const i = (Math.random() * count) | 0;
+    const mood = Math.random();
+    if (mood < 0.12) return flutter(i, Math.random() - 0.5, -1, 0.55);
+    stretch(i, 0);
+    if (mood > 0.72)
+      for (let j = 0, more = 4; j < count && more; j++) {
+        const far = Math.abs(hx[j] - hx[i]) + Math.abs(hy[j] - hy[i]);
+        if (j !== i && far < size * 4) stretch(j, 0.05 + far * 0.012), more--;
+      }
   };
 
   let turn = 0;
@@ -239,7 +281,7 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
     const pullOf = 240 * brisk, pullBy = 560 * (narrow ? 1 : brisk);
     cells.fill(-1);
     for (let i = 0; i < count; i++) {
-      if (state[i] || t > due[i]) continue;
+      if (state[i] || alone[i] || t > due[i]) continue;
       const column = Math.max(0, Math.min(columns - 1, Math.floor(x[i] / CELL) + 4));
       const row = Math.max(0, Math.min(rows - 1, Math.floor(y[i] / CELL) + 4));
       const cell = column + columns * row;
@@ -249,6 +291,20 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
     for (let i = 0; i < count; i++) {
       const sat = state[i];
       if (sat === 2) continue;
+      if (sat === 3) {
+        const part = (t - due[i]) / 0.62;
+        if (part < 0) continue;
+        const up = part < 1 ? Math.sin(part * Math.PI) : 0;
+        py[i] = y[i];
+        y[i] = hy[i] - up * 1.6;
+        open[i] = REST + up * 0.42;
+        if (part >= 1) {
+          py[i] = hy[i];
+          state[i] = 2;
+          flying--;
+        }
+        continue;
+      }
       const ox = (px[i] = x[i]), oy = (py[i] = y[i]);
       if (sat === 1) {
         // glide the last pixels, fold the wings, turn to its resting side, and then not move again
@@ -285,6 +341,10 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
         ax = ((dx / far) * want - vx[i]) * pull;
         ay = ((dy / far) * want - vy[i]) * pull;
         open[i] = Math.min(1, 0.62 + far / 90);
+      } else if (alone[i]) {
+        open[i] = Math.min(1, open[i] + dt * 12);
+        ax = Math.sin(oy * 0.05 + t * 9 + deep[i] * 9) * 260 - vx[i] * 2.4;
+        ay = Math.cos(ox * 0.05 - t * 8 + deep[i] * 7) * 200 - vy[i] * 2.4;
       } else {
         open[i] = Math.min(1, open[i] + dt * 8);
         const dx = lx - ox, dy = ly - oy;
@@ -330,7 +390,9 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
         if (ox > W - wall && t > 1.6) ax -= Math.min(90, ox - W + wall) * (narrow ? 30 : 6);
       }
       // round the text, not across it: the closer, the stronger. And not out through the top
-      if (narrow) {
+      if (alone[i]) {
+        // it never gets far enough to reach the text
+      } else if (narrow) {
         const into = (words.bottom + 34 - oy) / 34;
         if (into > 0) ay += Math.min(3, into) * 900;
       } else {
@@ -346,7 +408,7 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
       let ux = vx[i] + ax * dt, uy = vy[i] + ay * dt;
       const speed = Math.sqrt(ux * ux + uy * uy) + 0.01;
       const cap = landing ? fast : most;
-      const keep = speed > cap ? cap / speed : !landing && speed < least ? least / speed : 1;
+      const keep = speed > cap ? cap / speed : !landing && !alone[i] && speed < least ? least / speed : 1;
       ux *= keep;
       uy *= keep;
       vx[i] = ux;
@@ -377,11 +439,9 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
     gl.bindBuffer(gl.ARRAY_BUFFER, moving);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, out);
   };
-  const pointer = { x: 0, y: 0, atX: 0, atY: 0, strength: 0, over: false };
-  const reach = () => Math.max(26, Math.min(84, W * 0.05));
+  const pointer = { x: 0, y: 0, atX: 0, atY: 0, over: false, moved: false };
   const draw = (between: number) => {
     gl.uniform4f(time, between, clock + (between - 1) * STEP, size, 0);
-    gl.uniform4f(hand, pointer.x, pointer.y, reach(), pointer.strength);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, count);
   };
@@ -393,8 +453,14 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
     if (!running) return;
     const passed = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
+    if (pointer.moved) {
+      pass(pointer.x, pointer.y, pointer.atX, pointer.atY);
+      pointer.x = pointer.atX;
+      pointer.y = pointer.atY;
+      pointer.moved = false;
+    }
     if (flying) {
-      owed += passed;
+      owed += passed * rate;
       let stepped = false;
       for (; owed >= STEP; owed -= STEP) {
         step();
@@ -402,16 +468,11 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
       }
       if (stepped) send();
     }
-    // the place that pushes follows the pointer softly, and lets go softly
-    const soft = 1 - Math.exp(-passed * 18);
-    pointer.x += (pointer.atX - pointer.x) * soft;
-    pointer.y += (pointer.atY - pointer.y) * soft;
-    pointer.strength += ((pointer.over ? 1 : 0) - pointer.strength) * (1 - Math.exp(-passed * (pointer.over ? 14 : 8)));
-    const still = !flying && (pointer.over ? Math.abs(pointer.atX - pointer.x) + Math.abs(pointer.atY - pointer.y) < 0.1 && pointer.strength > 0.995 : pointer.strength < 0.004);
-    if (still && !pointer.over) pointer.strength = 0;
     draw(flying ? owed / STEP : 1);
-    if (still) running = false; // nothing changes any more, so nothing runs
-    else requestAnimationFrame(frame);
+    if (flying) return void requestAnimationFrame(frame);
+    running = false; // nothing changes any more, so nothing runs
+    rate = 1;
+    owed = 0;
   };
   const wake = () => {
     if (running) return;
@@ -425,21 +486,29 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
   draw(1);
 
   if (!calm) {
-    // They are on their way as soon as the letters come into view. Scrolling off and back shows the name as it was; only
-    // after a while away do they come in again.
+    // They are on their way as soon as the letters come into view, each time. Only a quick scroll off and back shows the name
+    // as it was.
     let gone = -Infinity;
     let seen = false;
+    let nap = 0;
+    const idle = () => {
+      stir();
+      wake();
+      nap = window.setTimeout(idle, 220 + Math.random() * 520);
+    };
     new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio > 0.25 && !seen) {
         seen = true;
-        if (performance.now() - gone > 20_000 || gone === -Infinity) arrive();
+        if (performance.now() - gone > 1500 || gone === -Infinity) arrive();
         wake();
+        clearTimeout(nap);
+        nap = window.setTimeout(idle, 5000);
       } else if (!entry.isIntersecting && seen) {
         seen = false;
         gone = performance.now();
         running = false;
-        pointer.over = false;
-        pointer.strength = 0;
+        clearTimeout(nap);
+        pointer.over = pointer.moved = false;
         perch();
         draw(1);
       } else if (!seen && gone === -Infinity) {
@@ -452,17 +521,16 @@ const start = (end: HTMLElement, canvas: HTMLCanvasElement, name: HTMLElement, o
         if (!seen || event.pointerType !== 'mouse') return;
         const box = canvas.getBoundingClientRect();
         const atX = event.clientX - box.left, atY = event.clientY - box.top;
-        const over = atY > top - reach() * 0.6 && atY < H && atX > 0 && atX < W;
-        if (!over && !pointer.over) return;
-        if (over && pointer.strength < 0.02) (pointer.x = atX), (pointer.y = atY); // appear there, don't fly over from the last place
-        if (over) (pointer.atX = atX), (pointer.atY = atY);
+        const over = atY > top - reach() && atY < H && atX > 0 && atX < W;
+        if (over) {
+          if (!pointer.over) (pointer.x = atX), (pointer.y = atY); // it starts where it comes in, not where it last left
+          pointer.atX = atX;
+          pointer.atY = atY;
+          pointer.moved = true;
+          wake();
+        }
         pointer.over = over;
-        wake();
       }, { passive: true });
-      document.documentElement.addEventListener('pointerleave', () => {
-        pointer.over = false;
-        if (seen) wake();
-      });
     }
     end.addEventListener('click', (event) => {
       if ((event.target as Element).closest('a, button')) return;
