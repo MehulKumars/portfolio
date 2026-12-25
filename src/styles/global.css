@@ -7,6 +7,8 @@
   --ink: light-dark(#111, #ededed);
   --grey: light-dark(#666, #9b9b9b);
   --line: light-dark(#dadada, #323232);
+  --lit: #ffe135; /* only ever where the visitor's hand is */
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --edge: clamp(16px, 2.2vw, 40px); /* the margin at both sides, and the gap between columns */
   --font: 'Site Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
@@ -29,8 +31,9 @@ body {
 }
 img, video { display: block; width: 100%; height: auto; }
 ul { list-style: none; }
+[hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-::selection { background: #ffe135; color: #111; }
+::selection { background: var(--lit); color: #111; }
 
 h1, h2, h3 { font-stretch: 112%; text-wrap: pretty; }
 h1 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.037em; word-spacing: 0.03em; text-wrap: balance; }
@@ -50,15 +53,15 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 
 /* The bar steps aside while you read down, and comes back as soon as you turn round. */
 .top {
-  position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--edge)); padding: 14px var(--edge);
+  position: sticky; top: 0; z-index: 5; margin-inline: calc(-1 * var(--edge)); padding: 10px var(--edge);
   display: flex; justify-content: space-between; align-items: center; gap: 24px;
   background: var(--page); font: var(--t5); font-weight: 500; transition: translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .top.away:not(:focus-within) { translate: 0 -101%; }
 .top a { text-decoration: none; }
-.top nav { display: flex; gap: 24px; }
-.top nav a { color: var(--grey); transition: color 0.18s; }
-.top nav a:hover, .top nav a[aria-current] { color: var(--ink); }
+.top nav { display: flex; align-items: center; gap: 24px; }
+.top nav a:not(.btn) { color: var(--grey); transition: color 0.18s; }
+.top nav a:not(.btn):hover, .top nav a[aria-current] { color: var(--ink); }
 .me { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .me img { width: 32px; height: 32px; border-radius: 50%; }
 
@@ -68,34 +71,111 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(-56px, -2.6vw, -24px); }
 .head button { font: var(--t5); }
 
-.intro { padding-top: clamp(56px, 7vw, 128px); row-gap: clamp(36px, 4.4vw, 80px); }
-.intro h1 { grid-column: 1 / -1; max-width: 19.5em; }
-.text { max-width: 33em; padding-top: 9px; }
+.intro { padding-top: clamp(40px, 4.6vw, 88px); row-gap: clamp(32px, 3.4vw, 60px); }
+.intro h1 { grid-column: 1 / -1; max-width: 17em; }
+.text p { max-width: 33em; }
+#experience h2 { font: var(--t3); font-stretch: 108%; letter-spacing: -0.02em; margin-bottom: 14px; }
 .text p + p { margin-top: 0.8em; }
-#work { padding-top: clamp(80px, 8vw, 136px); }
+.text .acts { margin-top: 28px; }
+
+/* Buttons. The colour comes in where the pointer does (src/scripts/touch.ts says where that is). */
+.acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  position: relative; isolation: isolate; overflow: hidden; flex: none; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 50px; padding: 0 22px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink);
+  font: var(--t4); font-weight: 560; line-height: 1; text-decoration: none; white-space: nowrap; user-select: none;
+  transition: color 0.2s, scale 0.16s var(--out);
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lit);
+  clip-path: circle(0 at var(--px, 50%) var(--py, 50%)); transition: clip-path 0.5s var(--out);
+}
+.btn.solid { background: var(--ink); color: var(--page); }
+.btn.small { min-height: 40px; padding: 0 16px; gap: 8px; font: var(--t5); font-weight: 560; line-height: 1; }
+.btn.small svg { width: 16px; height: 16px; }
+.btn svg { flex: none; }
+.btn:active { scale: 0.96; }
+@media (hover: hover) {
+  .btn:hover { color: #111; }
+  .btn:hover::before { clip-path: circle(150% at var(--px, 50%) var(--py, 50%)); }
+}
+.btn:focus-visible::before { clip-path: circle(150% at 50% 50%); }
+.btn:focus-visible { color: #111; }
+
+/* The year on GitHub */
+.year { padding-top: clamp(56px, 5.6vw, 96px); }
+.year header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 24px; }
+.year h2 { font: var(--t3); font-stretch: 108%; letter-spacing: -0.02em; }
+.year h2 a { text-decoration-color: transparent; }
+.year h2 a:hover { text-decoration-color: currentColor; }
+.strip { position: relative; padding-top: 38px; }
+.strip p { position: absolute; inset: 12px 0 auto; height: 20px; color: var(--grey); font: var(--t5); }
+.strip span { position: absolute; }
+.strip svg { display: block; width: 100%; height: auto; overflow: visible; }
+.strip rect { fill: color-mix(in oklab, var(--ink) var(--full, 7%), var(--page)); transform-box: fill-box; transform-origin: center; transition: transform 0.22s var(--out), fill 0.12s; }
+.l1 { --full: 26%; } .l2 { --full: 48%; } .l3 { --full: 74%; } .l4 { --full: 100%; }
+.strip rect:hover { fill: var(--lit); }
+.wait g { opacity: 0; }
+.fall g { animation: fall 0.5s calc(var(--x) * 11ms) var(--out) backwards; }
+@keyframes fall { from { opacity: 0; transform: translateY(-26px); } }
+
+/* The tools, and the proof beside them */
+#tools { padding-top: clamp(72px, 7.4vw, 128px); align-items: start; }
+.how { margin-top: 8px; }
+.sets { position: relative; display: grid; gap: 14px; margin: 26px -12px 0; }
+.sets > div { display: flex; flex-wrap: wrap; }
+.sets > div + div { padding-top: 14px; }
+.sets > div + div::before { content: ''; flex: 0 0 calc(100% - 24px); height: 1px; margin: -15px 12px 14px; background: var(--line); }
+.tool { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: clamp(1rem, 0.94rem + 0.22vw, 1.125rem); font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; transition: color 0.2s, scale 0.16s var(--out); }
+.tool svg { width: 20px; height: 20px; }
+.tool:active { scale: 0.96; }
+.tool[aria-pressed='true'] { color: var(--page); background: var(--ink); }
+.ready .tool[aria-pressed='true'] { background: none; }
+#mark { position: absolute; left: 0; top: 0; border-radius: 999px; background: var(--ink); visibility: hidden; transition: transform 0.38s var(--out), width 0.38s var(--out), height 0.38s var(--out); }
+.ready #mark { visibility: visible; }
+.stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: light-dark(#f0f0f0, #191919); }
+.take { position: absolute; inset: 0; display: none; background: light-dark(#f0f0f0, #191919); }
+.take.on, .take.was { display: block; }
+.take.on { z-index: 1; animation: wipe 0.55s var(--out); }
+@keyframes wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.take :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+.take.tall { padding: 22px 0; }
+.take.tall :is(img, video) { width: auto; margin-inline: auto; border-radius: 4% / 2%; }
+.take.plain svg { position: absolute; inset: 0; width: 30%; height: auto; margin: auto; }
+figcaption { display: flex; justify-content: space-between; align-items: start; gap: 12px 24px; margin-top: 18px; }
+figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch: 104%; font-weight: 500; letter-spacing: -0.015em; }
 
 .list { font: var(--t5); }
 .list div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 16px; padding-block: 9px; border-top: 1px solid var(--line); }
 .list div:last-child { border-bottom: 1px solid var(--line); }
 .list dt { color: var(--grey); }
 
+.logos { display: flex; gap: 12px; color: var(--grey); }
+.logos svg { width: 20px; height: 20px; transition: color 0.18s; }
+.logos li:hover svg { color: var(--ink); }
+.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .wide { grid-column: 1 / -1; }
 .screen, .phone { display: block; overflow: hidden; background: light-dark(#f0f0f0, #191919); }
 .phone { border-radius: 9% / 4.4%; }
 .caption { margin-top: 18px; }
-.caption header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 24px; }
+.caption header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
 .caption p { max-width: 37em; margin-top: 6px; }
 .note { color: var(--grey); font: var(--t5); }
-.links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.caption .links { margin-top: 10px; }
+.caption .list { margin-top: 16px; }
+.caption .acts { margin-top: 18px; }
+/* captions side by side end at the same height: the buttons sit at the bottom of the taller one */
+.piece { display: flex; flex-direction: column; }
+#work .caption { flex: 1; display: flex; flex-direction: column; }
+#work .caption .acts { margin-top: auto; padding-top: 18px; }
 
-.jobs { display: grid; gap: clamp(28px, 2.6vw, 44px); }
-.jobs header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
-.jobs p { max-width: 37em; margin-top: 4px; }
-.jobs .note { white-space: nowrap; }
+.jobs li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+.jobs li:last-child { border-bottom: 1px solid var(--line); }
+.jobs h3 { font: var(--t4); font-stretch: 100%; font-weight: 600; letter-spacing: -0.005em; }
 
-#contact { padding-bottom: clamp(72px, 8vw, 136px); }
-#contact h2 { max-width: 12em; }
+#contact { padding-block: clamp(112px, 12vw, 208px) clamp(72px, 8vw, 136px); }
+#contact h2 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.037em; max-width: 13em; text-wrap: balance; }
+#contact .acts { margin-top: clamp(28px, 3vw, 48px); }
 
 /* What a click on a picture does, said next to the pointer. */
 #hint {
@@ -115,25 +195,44 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
 
 /* the wide ones say their name on the left half and the rest on the right half */
 @media (min-width: 721px) {
-  .wide .caption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--edge); }
-  .wide .caption header { grid-row: 1 / span 2; flex-direction: column; justify-content: start; }
-  .wide .caption p { grid-column: 2; }
+  :is(#work, #games) .wide .caption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--edge); }
+  .wide .caption header { grid-row: 1 / span 2; flex-direction: column; justify-content: start; align-items: start; gap: 14px; }
+  .wide .caption > :not(header) { grid-column: 2; }
+  #work .wide .caption > * { grid-column: 1; }
+  #work .wide .caption .list { grid-column: 2; grid-row: 1 / span 4; align-self: start; margin-top: 4px; }
+  #work .wide .caption p { margin-top: 12px; }
+  #work .wide .caption .acts { margin-top: 0; }
   .wide .caption p:first-of-type { margin-top: 2px; }
+}
+@media (min-width: 721px) and (max-width: 1160px) {
+  figcaption { flex-direction: column; }
 }
 @media (max-width: 1000px) {
   .quarter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .half { grid-template-columns: minmax(0, 1fr); }
-  .text { padding-top: 0; }
-  .list div { grid-template-columns: 8.2em minmax(0, 1fr); }
-  .top nav { gap: 16px; }
-  .top nav a:nth-child(3) { display: none; }
-  .caption header { flex-direction: column; }
+  .list div, .jobs li { grid-template-columns: 8.2em minmax(0, 1fr); }
+  .top nav { gap: 18px; }
+  .top nav a:nth-child(1), .top nav a:nth-child(3) { display: none; }
   .caption { margin-top: 14px; }
   .quarter .caption p { font: var(--t5); }
+  .quarter .caption header { flex-direction: column; align-items: start; }
+  .btn:not(.small) { padding: 0 18px; }
+  /* half the year is enough to see on a phone, and the squares stay big enough to read */
+  .window { overflow: hidden; }
+  .strip { width: 200%; margin-left: -100%; }
+  /* the project stays in sight above the tools while you try them */
+  #tools { row-gap: 0; }
+  .kit { display: contents; }
+  .proof { position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--edge)); padding: 14px var(--edge) 12px; background: var(--page); }
+  .kit .sets { order: 1; }
+  .sets { margin-top: 6px; }
+  figcaption { margin-top: 10px; }
+  figcaption p { font: var(--t4); line-height: 1.35; min-height: 2.7em; }
+  figcaption .btn.small { padding: 0 12px; font-size: 0; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition-duration: 0.01ms !important; }
+  *, *::before { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
 }

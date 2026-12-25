@@ -40,7 +40,7 @@ const facts = {
         description: site.description,
         worksFor: { '@type': 'Organization', name: experience[0].org },
         alumniOf: { '@type': 'CollegeOrUniversity', name: education[0].org },
-        knowsAbout: stack.flatMap((set) => set.items),
+        knowsAbout: stack.flatMap((set) => set.items.map((tool) => tool.name)),
         sameAs: [links.github, links.linkedin, links.x].filter(Boolean),
       },
     },

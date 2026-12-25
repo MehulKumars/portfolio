@@ -2,7 +2,7 @@
 
 // The bar steps aside on the way down and returns on the way up. It also marks the section being read.
 const bar = document.querySelector<HTMLElement>('.top');
-const links = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
+const links = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a[href^="#"]')];
 const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash));
 let last = scrollY;
 let queued = false;

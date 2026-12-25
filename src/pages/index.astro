@@ -1,16 +1,22 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Built from '../components/Built.astro';
+import Icon from '../components/Icon.astro';
 import Loop from '../components/Loop.astro';
-import Rich from '../components/Rich.astro';
+import Sprite from '../components/Sprite.astro';
+import Tools from '../components/Tools.astro';
+import Year from '../components/Year.astro';
 import portrait from '../assets/portrait.jpg';
 import sins from '../assets/my-sins.jpg';
-import { site, links, about, experience, education, stack, projects, horror, games, contact } from '../data/site';
+import { site, links, about, experience, education, projects, horror, games, contact } from '../data/site';
 
 const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
+const write = links.email ? `mailto:${links.email}` : links.linkedin;
 ---
 
 <Base>
+  <Sprite />
   <a class="skip" href="#work">Skip to the work</a>
 
   <header class="top">
@@ -19,10 +25,10 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
       {site.name}
     </a>
     <nav aria-label="Sections">
+      <a href="#tools">Tools</a>
       <a href="#work">Work</a>
       <a href="#games">Games</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
+      <a class="btn small solid" href={write} rel="noopener">Message me</a>
     </nav>
   </header>
 
@@ -30,12 +36,39 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
     <section class="half intro" id="about">
       <h1>{site.headline}</h1>
       <div class="text">
-        {about.map((p) => <p><Rich text={p} /></p>)}
+        {about.map((p) => <p>{p}</p>)}
+        <div class="acts">
+          <a class="btn solid" href={write} rel="noopener"><Icon name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
+          <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
+          {links.discord && <button type="button" class="btn" data-copy={links.discord}><Icon name="discord" /><span>{links.discord}</span></button>}
+        </div>
       </div>
-      <dl class="list" aria-label="Stack">
-        {stack.map((set) => <div><dt>{set.group}</dt><dd>{set.items.join(', ')}</dd></div>)}
-      </dl>
+      <div id="experience">
+        <h2>Experience</h2>
+        <ul class="jobs">
+          {
+            experience.map((job) => (
+              <li>
+                <h3>{job.href ? <a href={job.href} rel="noopener">{job.org}</a> : job.org}</h3>
+                <div><p>{job.role}</p><p class="note">{job.detail}</p></div>
+                {job.period && <p class="note">{job.period}</p>}
+              </li>
+            ))
+          }
+          {
+            education.map((school) => (
+              <li>
+                <h3>Degree</h3>
+                <div><p>{school.role}</p><p class="note">{school.org}, {school.period}</p></div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
+
+    <Year />
+    <Tools />
 
     <section class="half" id="work">
       <div class="head">
@@ -44,10 +77,10 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
       </div>
       {
         projects.map((p, i) => (
-          <article class:list={['piece', i === 0 && 'wide']}>
+          <article class:list={['piece', i === 0 && 'wide']} id={p.id}>
             {p.length ? (
               <a class="screen" href={film(p.id)} data-film={p.name} data-hint={`Play film, ${p.length}`} aria-label={`Play the ${p.name} film, ${p.length}`}>
-                <Loop id={p.id} alt={p.alt} first={i === 0} />
+                <Loop id={p.id} alt={p.alt} />
               </a>
             ) : (
               <a class="screen" href={p.live?.href ?? p.source} rel="noopener" data-hint={p.live?.text ?? 'See the code'} aria-label={`Open ${p.name}`}>
@@ -55,13 +88,16 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
               </a>
             )}
             <div class="caption">
-              <header><h3>{p.name}</h3><span class="note">{p.tags.join(', ')}</span></header>
+              <header><h3>{p.name}</h3><Built icons={p.icons} /></header>
               <p>{p.summary}</p>
-              <p class="links">
-                {p.live && <a href={p.live.href} rel="noopener">{p.live.text}</a>}
-                {p.length && <a href={film(p.id)} data-film={p.name}>Film, {p.length}</a>}
-                <a href={p.source} rel="noopener">Source</a>
-              </p>
+              <dl class="list" aria-label={`How ${p.name} is built`}>
+                {p.built.map(([part, how]) => <div><dt>{part}</dt><dd>{how}</dd></div>)}
+              </dl>
+              <div class="acts">
+                {p.live && <a class="btn small solid" href={p.live.href} rel="noopener">{p.live.text}<Icon name="arrow" /></a>}
+                {p.length && <a class="btn small" href={film(p.id)} data-film={p.name}><Icon name="play" />Film, {p.length}</a>}
+                <a class="btn small" href={p.source} rel="noopener"><Icon name="github" />Code</a>
+              </div>
             </div>
           </article>
         ))
@@ -72,72 +108,44 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
       <div class="head">
         <h2>Games</h2>
       </div>
-      <article class="piece wide">
+      <article class="piece wide" id="my-sins">
         <div class="screen">
           <Picture src={sins} alt={horror.alt} formats={['avif', 'webp']} widths={[480, 828, 1200, sins.width]} sizes="(min-width: 1760px) 1680px, 96vw" quality={72} />
         </div>
         <div class="caption">
-          <header><h3>{horror.name}</h3><span class="note">{horror.tags.join(', ')}</span></header>
+          <header><h3>{horror.name}</h3><Built icons={horror.icons} /></header>
           <p>{horror.summary}</p>
           <p class="note">{horror.news}</p>
         </div>
       </article>
       {
         games.map((g) => (
-          <article class="piece">
+          <article class="piece" id={g.id}>
             <a class="phone" href={g.href} rel="noopener" data-hint="See the code" aria-label={`${g.name} on GitHub`}>
               <Loop id={g.id} alt={g.alt} />
             </a>
             <div class="caption">
-              <header><h3>{g.name}</h3></header>
+              <header><h3>{g.name}</h3><Built icons={g.icons} /></header>
               <p>{g.summary}</p>
-              <p class="note">{g.tags.join(', ')}</p>
             </div>
           </article>
         ))
       }
     </section>
 
-    <section class="half" id="experience">
-      <h2>Experience</h2>
-      <ul class="jobs">
-        {
-          experience.map((job) => (
-            <li>
-              <header>
-                <h3>{job.href ? <a href={job.href} rel="noopener">{job.org}</a> : job.org}</h3>
-                {job.period && <span class="note">{job.period}</span>}
-              </header>
-              <p>{job.role}. {job.detail}</p>
-            </li>
-          ))
-        }
-        {
-          education.map((school) => (
-            <li>
-              <header><h3>{school.org}</h3><span class="note">{school.period}</span></header>
-              <p>{school.role}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="half" id="contact">
+    <section id="contact">
       <h2>{contact.text}</h2>
-      <dl class="list">
-        <div><dt>Available for</dt><dd>{contact.available}</dd></div>
-        {links.email && <div><dt>Email</dt><dd><a href={`mailto:${links.email}`}>{links.email}</a></dd></div>}
-        {links.linkedin && <div><dt>LinkedIn</dt><dd><a href={links.linkedin} rel="me noopener">{links.linkedin.split('/').pop()}</a></dd></div>}
-        {links.github && <div><dt>GitHub</dt><dd><a href={links.github} rel="me noopener">{links.github.split('/').pop()}</a></dd></div>}
-        {links.discord && <div><dt>Discord</dt><dd>{links.discord}</dd></div>}
-      </dl>
+      <div class="acts">
+        <a class="btn solid" href={write} rel="noopener"><Icon name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
+        <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
+        {links.discord && <button type="button" class="btn" data-copy={links.discord}><Icon name="discord" /><span>{links.discord}</span></button>}
+      </div>
     </section>
   </main>
 
   <dialog id="theatre" aria-label="Film">
     <video controls playsinline preload="none"></video>
-    <form method="dialog"><p id="film-name"></p><button class="link">Close</button></form>
+    <form method="dialog"><p id="film-name"></p><button class="btn small">Close</button></form>
   </dialog>
   <div id="hint" aria-hidden="true"></div>
 </Base>
@@ -145,4 +153,5 @@ const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
 <script>
   import '../scripts/films';
   import '../scripts/reading';
+  import '../scripts/touch';
 </script>

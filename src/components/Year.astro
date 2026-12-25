@@ -1,0 +1,52 @@
+---
+// The last year on GitHub, one square a day and one column a week. The numbers are the ones on my public profile:
+// scripts/activity.mjs writes them to src/data/activity.json each time the site is published.
+import { counts, from, login } from '../data/activity.json';
+
+const start = Date.parse(`${from}T00:00:00Z`);
+const date = (i: number) => new Date(start + i * 864e5);
+const say = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const short = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+const level = (n: number) => (n > 12 ? 4 : n > 5 ? 3 : n > 2 ? 2 : n > 0 ? 1 : 0);
+
+const lead = date(0).getUTCDay(); // the first column starts on this day of the week, Sunday first
+const columns = Math.ceil((lead + counts.length) / 7);
+const weeks = Array.from({ length: columns }, (_, week) =>
+  Array.from({ length: 7 }, (_, day) => week * 7 + day - lead).filter((i) => i >= 0 && i < counts.length),
+);
+// a month is named above the first whole week in it
+const months = weeks.flatMap((week, x) => {
+  const first = date(week[0]);
+  return week.length === 7 && first.getUTCDate() <= 7 && x < columns - 2 ? [{ x, name: short.format(first) }] : [];
+});
+const total = counts.reduce((sum, n) => sum + n, 0).toLocaleString('en-GB');
+const active = counts.filter(Boolean).length;
+---
+
+<section class="year" aria-label="Activity on GitHub">
+  <header>
+    <h2><a href={`https://github.com/${login}`} rel="me noopener">{total} contributions on GitHub in the last year</a></h2>
+    <p class="note">Active on {active} days</p>
+  </header>
+  <div class="window">
+    <div class="strip" style={`--columns:${columns}`}>
+      <p aria-hidden="true">{months.map((m) => <span style={`left:${((m.x / columns) * 100).toFixed(2)}%`}>{m.name}</span>)}</p>
+      <svg viewBox={`0 0 ${columns * 13 - 2} 89`} role="img" aria-label={`A square for each day of the last year. ${active} of them have contributions.`}>
+        {weeks.map((week, x) => (
+          <g style={`--x:${x}`}>
+            {week.map((i) => (
+              <rect
+                class={`l${level(counts[i])}`}
+                x={x * 13}
+                y={((i + lead) % 7) * 13}
+                width="11"
+                height="11"
+                data-hint={`${counts[i] || 'No'} contribution${counts[i] === 1 ? '' : 's'}, ${say.format(date(i))}`}
+              />
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  </div>
+</section>

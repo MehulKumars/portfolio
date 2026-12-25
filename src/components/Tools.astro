@@ -1,0 +1,49 @@
+---
+// The tools on one side, and on the other the place where the chosen one was used.
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import Loop from './Loop.astro';
+import sins from '../assets/my-sins.jpg';
+import { stack, projects, games, horror } from '../data/site';
+
+const all = stack.flatMap((set) => set.items);
+const first = all.find((tool) => tool.name === 'Rust') ?? all[0];
+const shows = [...new Set(all.map((tool) => tool.show).filter((show) => show !== undefined))];
+const about = (id: string) => [...projects, ...games].find((p) => p.id === id)?.alt ?? '';
+const small = new Set(games.map((game) => game.id)); // these are filmed on a phone, so they stand up
+---
+
+<section class="half" id="tools">
+  <div class="kit">
+    <h2>Tools</h2>
+    <p class="note how">Pick one to see where I used it.</p>
+    <div class="sets">
+      <span id="mark" aria-hidden="true"></span>
+      {stack.map((set) => (
+        <div role="group" aria-label={set.group}>
+          {set.items.map((tool) => (
+            <button type="button" class="tool" aria-pressed={tool === first ? 'true' : 'false'} data-use={tool.use} data-show={tool.show ?? ''}>
+              <Icon name={tool.icon} />{tool.name}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <figure class="proof">
+    <div class="stage">
+      {shows.map((id) => (
+        <div class:list={['take', small.has(id) && 'tall', id === first.show && 'on']} data-take={id}>
+          {id === 'my-sins'
+            ? <Picture src={sins} alt={horror.alt} formats={['avif', 'webp']} widths={[480, 828, 1200]} sizes="(min-width: 721px) 48vw, 96vw" quality={72} loading="lazy" />
+            : <Loop id={id} alt={about(id)} />}
+        </div>
+      ))}
+      <div class="take plain" data-take=""></div>
+    </div>
+    <figcaption>
+      <p aria-live="polite"><span class="quiet" id="tool">{first.name}:</span> <span id="use">{first.use}</span></p>
+      <a class="btn small" id="go" href={`#${first.show}`}>Go to the project<Icon name="down" /></a>
+    </figcaption>
+  </figure>
+</section>
