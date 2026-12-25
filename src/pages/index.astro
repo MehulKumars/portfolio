@@ -70,14 +70,14 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
     <Year />
     <Tools />
 
-    <section class="half" id="work">
+    <section class="six" id="work">
       <div class="head">
         <h2>Work</h2>
         <button type="button" class="link" id="motion" hidden>Pause videos</button>
       </div>
       {
         projects.map((p, i) => (
-          <article class:list={['piece', i === 0 && 'wide']} id={p.id}>
+          <article class:list={['piece', i < 2 ? 'wide' : i > 5 && 'third']} id={p.id}>
             {p.length ? (
               <a class="screen" href={film(p.id)} data-film={p.name} data-hint={`Play film, ${p.length}`} aria-label={`Play the ${p.name} film, ${p.length}`}>
                 <Loop id={p.id} alt={p.alt} />

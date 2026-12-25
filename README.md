@@ -23,7 +23,7 @@ The order is the order a person hiring needs: what I do and how to reach me, whe
 
 Everything is in `src/data/site.ts`: the intro, the stack, the projects, the games, experience, education and the contact links. Text written as `[words](https://address)` becomes a link. An empty contact link is not shown.
 
-- **A project:** add an entry to `projects`. It needs `src/assets/loops/<id>.mp4`, a silent loop of about ten seconds (1280 by 720), and a still, `<id>.jpg`. An `<id>.av1.mp4` beside it is used where the browser can play it. For a whole film with sound, put it in `public/films/<id>.mp4` and set `length`. The first project runs across the page (its loop is 1920 wide), the rest stand two to a row.
+- **A project:** add an entry to `projects`. It needs `src/assets/loops/<id>.mp4`, a silent loop of about ten seconds (1280 by 720), and a still, `<id>.jpg`. An `<id>.av1.mp4` beside it is used where the browser can play it. For a whole film with sound, put it in `public/films/<id>.mp4` and set `length`. The first two projects run across the page (their loops are 1920 wide), the next four stand two to a row, the rest three to a row.
 - **A small game:** the same, in `games`, with a loop 480 wide and 986 tall.
 - **How a project is built:** `icons` are the logos beside its name, `built` the lines under it. Logo names are the ones on [simpleicons.org](https://simpleicons.org).
 - **A tool:** add it to `stack` with one sentence on where it was used. `show` is the project that appears beside it.

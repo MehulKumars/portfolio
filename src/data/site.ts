@@ -123,7 +123,8 @@ export const stack: { group: string; items: Tool[] }[] = [
 // The projects, in the order they are shown. Each one gets a big screen that plays a short silent loop.
 // The loops are src/assets/loops/<id>.mp4 (and .av1.mp4), the still is <id>.jpg. With a `length`, the project also has
 // a whole film with sound, public/films/<id>.mp4, which opens with a click.
-// The first one is shown across the whole page, the rest two to a row.
+// The first two run across the whole page (their loops are 1920 wide), the next four stand two to a row, and the rest
+// three to a row.
 export type Project = {
   id: string;
   name: string;
@@ -155,6 +156,23 @@ export const projects: Project[] = [
     source: 'https://github.com/MehulKumars/platform-zero',
     length: '1:18',
     alt: 'Lessons in Platform Zero being used: a search algorithm runs step by step, and a server is given more visitors than it can take.',
+  },
+  {
+    id: 'skillaudit',
+    name: 'skillaudit',
+    summary:
+      'Finds malware, prompt injection and data theft in AI-agent skills before you install them. It works offline and never runs what it checks.',
+    icons: [['python', 'Python'], ['githubactions', 'GitHub Actions']],
+    built: [
+      ['Scanner', 'Python with no dependencies, in one 290 KB file'],
+      ['Detection', '225 rules and 265 built-in checks'],
+      ['Hidden text', 'Decoded and scanned again, up to four layers deep'],
+      ['Measured', 'Flags 60% of 1,000 malicious skills, and 6.5% of 647 ordinary ones'],
+    ],
+    live: { text: 'Download', href: 'https://github.com/MehulKumars/skillaudit/releases/latest' },
+    source: 'https://github.com/MehulKumars/skillaudit',
+    length: '0:32',
+    alt: 'A harmless-looking skill, then the same file as an AI agent reads it, with a hidden instruction in red. skillaudit marks the lines that steal a key, and its verdict is: do not install.',
   },
   {
     id: 'screenshelf',
@@ -201,20 +219,6 @@ export const projects: Project[] = [
     source: 'https://github.com/MehulKumars/boardlift',
     length: '0:30',
     alt: 'A teacher stands in front of the notes in a lecture video. A line passes over the picture and only the notes are left.',
-  },
-  {
-    id: 'skillaudit',
-    name: 'skillaudit',
-    summary:
-      'Scans AI-agent skills for malware, prompt injection and data theft before you install them.',
-    icons: [['python', 'Python'], ['githubactions', 'GitHub Actions']],
-    built: [
-      ['Scanner', 'Python, with no dependencies'],
-      ['Detection', '225 rules, and a reader that follows downloads'],
-      ['Reports', 'Web page, Markdown, JSON and SARIF'],
-    ],
-    source: 'https://github.com/MehulKumars/skillaudit',
-    alt: 'A skillaudit report: a skill that looks harmless is rated critical, 100 out of 100, and the reasons are listed.',
   },
   {
     id: 'resume-templates',

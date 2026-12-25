@@ -65,9 +65,13 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .me { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .me img { width: 32px; height: 32px; border-radius: 50%; }
 
-.half, .quarter { display: grid; column-gap: var(--edge); padding-top: clamp(96px, 10vw, 176px); }
+.half, .quarter, .six { display: grid; column-gap: var(--edge); padding-top: clamp(96px, 10vw, 176px); }
 .half { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
 .quarter { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
+.six { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
+.six .piece { grid-column: span 3; }
+.six .third { grid-column: span 2; }
+.third .list div { grid-template-columns: 7.5em minmax(0, 1fr); }
 .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(-56px, -2.6vw, -24px); }
 .head button { font: var(--t5); }
 
@@ -155,7 +159,7 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 .logos li:hover svg { color: var(--ink); }
 .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.wide { grid-column: 1 / -1; }
+.wide, .six .wide { grid-column: 1 / -1; }
 .screen, .phone { display: block; overflow: hidden; background: light-dark(#f0f0f0, #191919); }
 .phone { border-radius: 9% / 4.4%; }
 .caption { margin-top: 18px; }
@@ -209,9 +213,12 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
 }
 @media (max-width: 1000px) {
   .quarter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .six .third { grid-column: span 3; }
+  .six .third:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .half { grid-template-columns: minmax(0, 1fr); }
+  .six > .piece, .six > .third, .six > .third:last-child { grid-column: 1 / -1; }
   .list div, .jobs li { grid-template-columns: 8.2em minmax(0, 1fr); }
   .top nav { gap: 18px; }
   .top nav a:nth-child(1), .top nav a:nth-child(3) { display: none; }
