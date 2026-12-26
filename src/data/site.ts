@@ -144,7 +144,7 @@ export const projects: Project[] = [
     id: 'platform-zero',
     name: 'Platform Zero',
     summary:
-      'Learn to build software by building it. 226 lessons, 52 practice problems and 48 projects, with nothing to install.',
+      'Learn to build software by building it. 581 lessons, 172 practice problems and 54 projects, with nothing to install.',
     icons: [['typescript', 'TypeScript'], ['react', 'React'], ['webassembly', 'WebAssembly'], ['python', 'Python'], ['go', 'Go'], ['cplusplus', 'C++']],
     built: [
       ['Interface', 'React and TypeScript'],
@@ -154,8 +154,8 @@ export const projects: Project[] = [
     ],
     live: { text: 'Start learning', href: 'https://mehulkumars.github.io/platform-zero/' },
     source: 'https://github.com/MehulKumars/platform-zero',
-    length: '1:18',
-    alt: 'Lessons in Platform Zero being used: a search algorithm runs step by step, and a server is given more visitors than it can take.',
+    length: '0:36',
+    alt: 'Platform Zero being used: a number in the code is turned and a music card changes with it, a lesson about spacing is solved and its checks pass, then real Python, Go and C++ run in the browser.',
   },
   {
     id: 'skillaudit',
@@ -171,8 +171,8 @@ export const projects: Project[] = [
     ],
     live: { text: 'Download', href: 'https://github.com/MehulKumars/skillaudit/releases/latest' },
     source: 'https://github.com/MehulKumars/skillaudit',
-    length: '0:32',
-    alt: 'A harmless-looking skill, then the same file as an AI agent reads it, with a hidden instruction in red. skillaudit marks the lines that steal a key, and its verdict is: do not install.',
+    length: '0:34',
+    alt: 'A skill that says it reviews code asks for a script to be run without a look inside. skillaudit checks it in the terminal, and the report turns red: do not install.',
   },
   {
     id: 'screenshelf',
@@ -202,7 +202,7 @@ export const projects: Project[] = [
     ],
     live: { text: 'Open Overheard', href: 'https://mehulkumars.github.io/overheard/' },
     source: 'https://github.com/MehulKumars/overheard',
-    alt: 'Overheard summing up what people say about notes apps, narrowed to the complaints, then opening one conversation with its replies.',
+    alt: 'Overheard summing up what people say about notes apps, narrowed to the complaints, then opening one conversation with its replies and exporting a report where every quote has its source.',
   },
   {
     id: 'boardlift',
