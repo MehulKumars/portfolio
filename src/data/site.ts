@@ -5,7 +5,7 @@ export const site = {
   name: 'Mehul Kumar',
   role: 'Full-stack developer',
   headline:
-    'I’m a full-stack developer building web apps, AI tools and games.',
+    'I’m a full-stack developer building web apps, AI\u00a0tools and games.',
   description:
     'Mehul Kumar is a full-stack developer who builds web apps, AI tools, automations and games. Available for full-time remote roles, contract work and game commissions.',
 };
@@ -152,7 +152,7 @@ export const projects: Project[] = [
       ['Interface', 'React and TypeScript'],
       ['Python', 'The real CPython, through Pyodide'],
       ['Go and C++', 'Go’s own compiler and Clang, built to WebAssembly'],
-      ['Server', 'None. Your code runs in your browser'],
+      ['Server', 'There isn’t one. Code runs on the learner’s computer'],
     ],
     live: { text: 'Open website', href: 'https://mehulkumars.github.io/platform-zero/' },
     source: 'https://github.com/MehulKumars/platform-zero',
@@ -163,13 +163,13 @@ export const projects: Project[] = [
     id: 'keyline',
     name: 'Keyline',
     summary:
-      'My own design system: 346 React parts in ten themes, from a button to a whole page. Made so that AI agents can build good interfaces with it too.',
+      'My own design system. It has 346 React parts, 40 of them whole pages, in ten themes, and AI agents can build with it too.',
     icons: [['react', 'React'], ['typescript', 'TypeScript'], ['tailwindcss', 'Tailwind CSS'], ['modelcontextprotocol', 'Model Context Protocol'], ['figma', 'Figma']],
     built: [
       ['Parts', 'React and TypeScript, on Base UI and Tailwind 4'],
       ['Themes', 'About 20 decisions each. The rest is worked out, with contrast tested'],
       ['For AI agents', 'An MCP server, a design checker, and a tool that looks at the running page'],
-      ['Put to the test', '[Baton](https://mehulkumars.github.io/keyline/baton/), an issue tracker made only from its parts'],
+      ['Built with it', '[Baton](https://mehulkumars.github.io/keyline/baton/), an issue tracker with its own website'],
     ],
     live: { text: 'Open website', href: 'https://mehulkumars.github.io/keyline/' },
     source: 'https://github.com/MehulKumars/keyline',
@@ -216,7 +216,7 @@ export const projects: Project[] = [
     icons: [['python', 'Python'], ['opencv', 'OpenCV'], ['onnx', 'ONNX Runtime'], ['webassembly', 'WebAssembly'], ['javascript', 'JavaScript']],
     built: [
       ['The board', 'OpenCV finds it in every frame and joins the views'],
-      ['The teacher', 'Removed by a neural network, U²-Net, on your device'],
+      ['The teacher', 'Removed by a neural network, U2-Net, on your device'],
       ['Two versions', 'A website and a Windows app, on one Python core'],
     ],
     live: { text: 'Open website', href: 'https://mehulkumars.github.io/boardlift/' },
@@ -334,5 +334,5 @@ export const games: Game[] = [
 ];
 
 export const contact = {
-  text: 'Hiring, or have an idea worth building? Let’s talk.',
+  text: 'If you’re hiring, or want a game made, message me.',
 };
