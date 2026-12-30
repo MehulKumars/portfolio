@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import Logo from './Logo.astro';
 import Sign from './Sign.astro';
 import { stack, projects } from '../data/site';
+import { typeset } from '../lib/typeset';
 import stillAt from '../assets/loops/stills.json';
 
 const all = stack.flatMap((set) => set.items);
@@ -36,7 +37,7 @@ const shows = await Promise.all(
       {stack.map((set) => (
         <div role="group" aria-label={set.group}>
           {set.items.map((tool) => (
-            <button type="button" class="tool" aria-pressed={tool === first ? 'true' : 'false'} data-use={tool.use} data-show={tool.show ?? ''}>
+            <button type="button" class="tool" aria-pressed={tool === first ? 'true' : 'false'} data-use={typeset(tool.use)} data-show={tool.show ?? ''}>
               <Logo name={tool.icon} />{tool.name}
             </button>
           ))}
@@ -55,7 +56,7 @@ const shows = await Promise.all(
       <div class="take plain" data-take=""></div>
     </div>
     <figcaption>
-      <p aria-live="polite"><span class="quiet" id="tool">{first.name}:</span> <span id="use">{first.use}</span></p>
+      <p aria-live="polite"><span class="quiet" id="tool">{first.name}:</span> <span id="use">{typeset(first.use)}</span></p>
       <a class="btn small" id="go" href={`#${first.show}`}><span>Go to the project</span><Sign name="down" /></a>
     </figcaption>
   </figure>

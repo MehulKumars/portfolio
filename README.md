@@ -21,7 +21,7 @@ The order is the order a person hiring needs: what I do and how to reach me, whe
 
 ## Change what it says
 
-Everything is in `src/data/site.ts`: the intro, the stack, the projects, the games, experience, education and the contact links. Text written as `[words](https://address)` becomes a link. An empty contact link is not shown.
+Everything is in `src/data/site.ts`: the intro, the stack, the projects, the games, experience, education and the contact links. Text written as `[words](https://address)` becomes a link. An empty contact link is not shown. Line breaks look after themselves: `src/lib/typeset.ts` keeps numbers with what they count and never leaves one short word on the last line.
 
 - **A project:** add an entry to `projects`. It needs `src/assets/loops/<id>.mp4`, a silent loop of about ten seconds (1280 by 720), and a still, `<id>.jpg`. Write into `src/assets/loops/stills.json` at which second the still is taken and run `npm run stills`: the loop starts there, so the still begins to move instead of jumping. Pick a second at which the loop has a full frame (every other one, with a keyframe every 60 frames), or it takes longer to start. An `<id>.av1.mp4` beside it is used where the browser can play it. For a whole film with sound, put it in `public/films/<id>.mp4` and set `length`. The first three projects run across the page (their loops are 1920 wide, with an `<id>.small.mp4` of 1280 for the tools), the rest stand two to a row.
 - **A small game:** the same, in `games`, with a loop 480 wide and 986 tall.
@@ -43,6 +43,7 @@ The domain's records are at Cloudflare: four `A` and four `AAAA` records for `@`
 
 ```
 src/data/site.ts           the words
+src/lib/typeset.ts         where a line may not break
 src/pages/index.astro      the page
 src/pages/404.astro        shown for an address that doesn't exist
 src/layouts/Base.astro     the <head>: typeface, sharing tags, facts for search engines

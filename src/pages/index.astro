@@ -11,6 +11,7 @@ import Tools from '../components/Tools.astro';
 import Year from '../components/Year.astro';
 import portrait from '../assets/portrait.jpg';
 import sins from '../assets/my-sins.jpg';
+import { typeset } from '../lib/typeset';
 import { site, links, about, experience, education, projects, horror, games, contact, type Project } from '../data/site';
 
 // "Mehul", drawn from the outlines of the page's typeface at its heaviest
@@ -43,7 +44,7 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
     <section class="half intro" id="about">
       <h1>{site.headline}</h1>
       <div class="text">
-        {about.map((p) => <p>{p}</p>)}
+        {about.map((p) => <p>{typeset(p)}</p>)}
         <div class="acts">
           <a class="btn solid" href={write} rel="noopener"><Sign name="chat" />{links.email ? 'Email me' : 'Message me on LinkedIn'}</a>
           <a class="btn" href={links.github} rel="me noopener"><Icon name="github" />GitHub</a>
@@ -57,7 +58,7 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
             experience.map((job) => (
               <li>
                 <h3>{job.href ? <a href={job.href} rel="noopener">{job.org}</a> : job.org}</h3>
-                <div><p>{job.role}</p><p class="note">{job.detail}</p></div>
+                <div><p>{typeset(job.role)}</p><p class="note">{typeset(job.detail)}</p></div>
                 {job.period && <p class="note">{job.period}</p>}
               </li>
             ))
@@ -66,7 +67,7 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
             education.map((school) => (
               <li>
                 <h3>Degree</h3>
-                <div><p>{school.role}</p><p class="note">{school.org}, {school.period}</p></div>
+                <div><p>{typeset(school.role)}</p><p class="note">{typeset(`${school.org}, ${school.period}`)}</p></div>
               </li>
             ))
           }
@@ -96,14 +97,14 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
             )}
             <div class="caption">
               <header><h3>{p.name}</h3><Built icons={p.icons} /></header>
-              <p>{p.summary}</p>
+              <p>{typeset(p.summary)}</p>
               <dl class="list" aria-label={`How ${p.name} is built`}>
                 {p.built.map(([part, how]) => <div><dt>{part}</dt><dd><Rich text={how} /></dd></div>)}
                 {address(p) && <div><dt>Address</dt><dd><a href={p.live!.href} rel="noopener">{address(p).split('/')[0]}/<wbr />{address(p).split('/').slice(1).join('/')}</a></dd></div>}
               </dl>
               <div class="acts">
                 {p.live && <a class="btn small solid" href={p.live.href} rel="noopener">{p.live.text}<Sign name={p.live.text === 'Download' ? 'get' : 'open'} /></a>}
-                {p.length && <a class="btn small" href={film(p.id)} data-film={p.name}><Sign name="play" />Film, {p.length}</a>}
+                {p.length && <a class="btn small" href={film(p.id)} data-film={p.name}><Sign name="play" />Film <span class="time">{p.length}</span></a>}
                 <a class="btn small" href={p.source} rel="noopener"><Icon name="github" />Code</a>
               </div>
             </div>
@@ -122,8 +123,8 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
         </div>
         <div class="caption">
           <header><h3>{horror.name}</h3><Built icons={horror.icons} /></header>
-          <p>{horror.summary}</p>
-          <p class="note">{horror.news}</p>
+          <p>{typeset(horror.summary)}</p>
+          <p class="note">{typeset(horror.news)}</p>
         </div>
       </article>
       {
@@ -134,7 +135,7 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
             </a>
             <div class="caption">
               <header><h3>{g.name}</h3><Built icons={g.icons} /></header>
-              <p>{g.summary}</p>
+              <p>{typeset(g.summary)}</p>
             </div>
           </article>
         ))

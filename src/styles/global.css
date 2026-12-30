@@ -26,7 +26,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 40px; -webkit-text-size-adju
 body {
   max-width: 1760px; margin-inline: auto; padding-inline: var(--edge);
   background: var(--page); color: var(--ink);
-  font: var(--t4); font-stretch: 100%; font-kerning: normal; hanging-punctuation: first;
+  font: var(--t4); font-stretch: 100%; font-kerning: normal; font-variant-ligatures: no-common-ligatures; hanging-punctuation: first;
   -webkit-font-smoothing: antialiased;
 }
 img, video { display: block; width: 100%; height: auto; }
@@ -35,11 +35,11 @@ ul { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ::selection { background: var(--lit); color: #111; }
 
-h1, h2, h3 { font-stretch: 112%; text-wrap: pretty; }
-h1 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.037em; word-spacing: 0.03em; text-wrap: balance; }
+h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
+h1 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.033em; word-spacing: 0.05em; }
 h2 { font: var(--t2); font-stretch: 112%; letter-spacing: -0.032em; }
 h3 { font: var(--t3); font-stretch: 108%; letter-spacing: -0.02em; }
-p { text-wrap: pretty; }
+p, dd { text-wrap: pretty; }
 
 a, .link {
   color: inherit; text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
@@ -95,6 +95,7 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .btn.small { min-height: 40px; padding: 0 16px; gap: 8px; font: var(--t5); font-weight: 560; line-height: 1; }
 .btn.small svg { width: 16px; height: 16px; }
 .btn svg { flex: none; }
+.time { font-weight: 400; }
 .btn:active { scale: 0.96; }
 .btn:focus-visible { color: #111; }
 .btn:focus-visible::before { clip-path: circle(150% at 50% 50%); }
@@ -195,7 +196,7 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 .phone { border-radius: 9% / 4.4%; }
 .caption { margin-top: 18px; }
 .caption header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
-.caption p { max-width: 37em; margin-top: 6px; }
+.caption p { max-width: 34em; margin-top: 6px; }
 .note { color: var(--grey); font: var(--t5); }
 .caption .list { margin-top: 16px; }
 .caption .acts { margin-top: 18px; }
@@ -216,7 +217,7 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 /* the plain letters are for browsers that can't draw the flock */
 @media (scripting: enabled) { .end:not(.still) .name svg { visibility: hidden; } }
 #contact { padding-block: clamp(112px, 12vw, 208px) clamp(96px, 11vw, 200px); }
-#contact h2 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.037em; max-width: 13em; text-wrap: balance; }
+#contact h2 { font: var(--t1); font-stretch: 112%; letter-spacing: -0.033em; word-spacing: 0.05em; max-width: 15em; }
 #contact .acts { margin-top: clamp(28px, 3vw, 48px); }
 
 /* What a click on a picture does, said next to the pointer. */
@@ -261,6 +262,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
   .quarter .caption p { font: var(--t5); }
   .quarter .caption header { flex-direction: column; align-items: start; }
   .btn:not(.small) { padding: 0 18px; }
+  .caption .acts { gap: 8px; }
+  .caption .btn { padding: 0 13px; gap: 7px; } /* all three on one line */
+  .time { display: none; }
   #contact { padding-bottom: 190px; }
   /* half the year is enough to see on a phone, and the squares stay big enough to read */
   .window { overflow: hidden; }
