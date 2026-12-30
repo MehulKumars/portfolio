@@ -137,7 +137,7 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .strip rect:hover { fill: var(--lit); }
 .wait g { opacity: 0; }
 .fall g { animation: fall 0.5s calc(var(--x) * 11ms) var(--out) backwards; }
-@keyframes fall { from { opacity: 0; transform: translateY(-26px); } }
+@keyframes fall { from { opacity: 0; transform: translateY(-9px); } }
 
 /* The tools, and the proof beside them */
 #tools { padding-top: clamp(72px, 7.4vw, 128px); align-items: start; }
@@ -226,7 +226,7 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 }
 #hint.on { opacity: 1; }
 
-dialog { width: min(100vw - 2 * var(--edge), (100svh - 96px) * 16 / 9); max-width: none; margin: auto; border: 0; background: none; color: #fff; }
+dialog { --ink: #fff; --page: #111; width: min(100vw - 2 * var(--edge), (100svh - 96px) * 16 / 9); max-width: none; margin: auto; border: 0; background: none; color: #fff; }
 dialog::backdrop { background: rgb(0 0 0 / 0.92); }
 dialog video { aspect-ratio: 16 / 9; background: #000; }
 dialog form { display: flex; justify-content: space-between; padding-top: 12px; font: var(--t5); }
@@ -265,6 +265,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
   /* half the year is enough to see on a phone, and the squares stay big enough to read */
   .window { overflow: hidden; }
   .strip { width: 200%; margin-left: -100%; }
+  .fall g { animation-delay: calc(var(--x) * 11ms - 290ms); } /* the first weeks are out of sight, so don't wait for them */
   /* the project stays in sight above the tools while you try them */
   #tools { row-gap: 0; }
   .kit { display: contents; }

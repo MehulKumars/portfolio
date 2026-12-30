@@ -44,6 +44,8 @@ if (sets && stage && word && use && go) {
   let on = stage.querySelector<HTMLElement>('.take.on');
   let inView = false;
   let soon = 0;
+  let aim = 0; // on its way to one tool a pointer crosses others. Only where it stays a moment something changes
+  let aimed: HTMLButtonElement | null = null;
 
   const play = () => {
     clearTimeout(soon);
@@ -62,6 +64,8 @@ if (sets && stage && word && use && go) {
     on?.querySelector('video')?.pause();
   };
   const show = (tool: HTMLButtonElement) => {
+    clearTimeout(aim);
+    aimed = null;
     if (tool === chosen) return;
     chosen.setAttribute('aria-pressed', 'false');
     tool.setAttribute('aria-pressed', 'true');
@@ -88,7 +92,13 @@ if (sets && stage && word && use && go) {
     tool.addEventListener('click', () => show(tool));
     tool.addEventListener('focus', () => tool.matches(':focus-visible') && show(tool));
     // the page moving under a still mouse changes nothing, only the mouse itself does
-    tool.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && show(tool), { passive: true });
+    tool.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || tool === aimed) return;
+      clearTimeout(aim);
+      aimed = tool;
+      aim = window.setTimeout(() => show(tool), 60);
+    }, { passive: true });
+    tool.addEventListener('pointerleave', () => (clearTimeout(aim), (aimed = null)));
   }
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
