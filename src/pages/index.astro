@@ -4,18 +4,21 @@ import Base from '../layouts/Base.astro';
 import Built from '../components/Built.astro';
 import Icon from '../components/Icon.astro';
 import Loop from '../components/Loop.astro';
+import Rich from '../components/Rich.astro';
 import Sign from '../components/Sign.astro';
 import Sprite from '../components/Sprite.astro';
 import Tools from '../components/Tools.astro';
 import Year from '../components/Year.astro';
 import portrait from '../assets/portrait.jpg';
 import sins from '../assets/my-sins.jpg';
-import { site, links, about, experience, education, projects, horror, games, contact } from '../data/site';
+import { site, links, about, experience, education, projects, horror, games, contact, type Project } from '../data/site';
 
 // "Mehul", drawn from the outlines of the page's typeface at its heaviest
 const mehul =
   'M0 729V0H283L381 342L420 498H428L465 342L561 0H845V729H670V430L674 170H665L608 381L503 729H344L239 381L181 170H172L177 431V729ZM1187 739Q1094 739 1027 704Q961 670 926 608Q891 546 891 463Q891 375 927 312Q964 248 1030 214Q1096 180 1185 180Q1288 180 1356 221Q1423 262 1453 334Q1483 406 1473 500H1071Q1071 536 1086 561Q1101 586 1129 599Q1156 611 1192 611Q1233 611 1262 597Q1290 582 1298 558H1469Q1460 614 1422 655Q1384 695 1324 717Q1263 739 1187 739ZM1068 411 1058 399H1310L1298 411Q1299 376 1286 352Q1272 329 1247 316Q1221 304 1185 304Q1150 304 1124 317Q1098 330 1083 354Q1069 378 1068 411ZM1518 729V0H1694V281H1703Q1725 232 1774 206Q1823 180 1881 180Q1927 180 1966 192Q2004 205 2032 233Q2061 260 2076 306Q2092 351 2092 417V729H1915V451Q1915 408 1906 378Q1896 349 1874 333Q1852 318 1814 318Q1776 318 1750 335Q1723 352 1709 380Q1694 408 1694 443V729ZM2355 739Q2289 739 2241 715Q2194 690 2168 639Q2143 588 2143 508V190H2320V469Q2320 510 2330 540Q2339 569 2362 585Q2384 601 2421 601Q2459 601 2485 584Q2512 567 2526 539Q2541 510 2541 475V190H2717V729H2548L2541 638H2533Q2511 685 2463 712Q2414 739 2355 739ZM2789 729V0H2966V729Z';
 const film = (id: string) => `${import.meta.env.BASE_URL}films/${id}.mp4`;
+// a project's website, written out. Downloads on GitHub have no address of their own
+const address = (p: Project) => (p.live && !p.live.href.includes('//github.com/') ? p.live.href.replace(/^https:\/\/|\/$/g, '') : '');
 const write = links.email ? `mailto:${links.email}` : links.linkedin;
 ---
 
@@ -74,14 +77,14 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
     <Year />
     <Tools />
 
-    <section class="six" id="work">
+    <section class="half" id="work">
       <div class="head">
         <h2>Work</h2>
         <button type="button" class="link" id="motion" hidden>Pause videos</button>
       </div>
       {
         projects.map((p, i) => (
-          <article class:list={['piece', i < 2 ? 'wide' : i > 5 && 'third']} id={p.id}>
+          <article class:list={['piece', i < 3 && 'wide']} id={p.id}>
             {p.length ? (
               <a class="screen" href={film(p.id)} data-film={p.name} data-hint={`Play film, ${p.length}`} aria-label={`Play the ${p.name} film, ${p.length}`}>
                 <Loop id={p.id} alt={p.alt} />
@@ -95,7 +98,8 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
               <header><h3>{p.name}</h3><Built icons={p.icons} /></header>
               <p>{p.summary}</p>
               <dl class="list" aria-label={`How ${p.name} is built`}>
-                {p.built.map(([part, how]) => <div><dt>{part}</dt><dd>{how}</dd></div>)}
+                {p.built.map(([part, how]) => <div><dt>{part}</dt><dd><Rich text={how} /></dd></div>)}
+                {address(p) && <div><dt>Address</dt><dd><a href={p.live!.href} rel="noopener">{address(p).split('/')[0]}/<wbr />{address(p).split('/').slice(1).join('/')}</a></dd></div>}
               </dl>
               <div class="acts">
                 {p.live && <a class="btn small solid" href={p.live.href} rel="noopener">{p.live.text}<Sign name={p.live.text === 'Download' ? 'get' : 'open'} /></a>}
