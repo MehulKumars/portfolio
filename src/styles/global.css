@@ -65,15 +65,12 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .me { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .me img { width: 32px; height: 32px; border-radius: 50%; }
 
-.half, .quarter, .six { display: grid; column-gap: var(--edge); padding-top: clamp(96px, 10vw, 176px); }
+.half, .quarter { display: grid; column-gap: var(--edge); padding-top: clamp(96px, 10vw, 176px); }
 .half { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
 .quarter { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
-.six { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: clamp(56px, 5.4vw, 96px); }
-.six .piece { grid-column: span 3; }
-.six .third { grid-column: span 2; }
-.third .list div { grid-template-columns: 7.5em minmax(0, 1fr); }
 .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(-56px, -2.6vw, -24px); }
 .head button { font: var(--t5); }
+.head button, .top nav a:not(.btn) { padding-block: 12px; margin-block: -12px; } /* easier to hit with a finger */
 
 .intro { padding-top: clamp(40px, 4.6vw, 88px); row-gap: clamp(32px, 3.4vw, 60px); }
 .intro h1 { grid-column: 1 / -1; max-width: 17em; }
@@ -140,7 +137,7 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .strip rect:hover { fill: var(--lit); }
 .wait g { opacity: 0; }
 .fall g { animation: fall 0.5s calc(var(--x) * 11ms) var(--out) backwards; }
-@keyframes fall { from { opacity: 0; transform: translateY(-26px); } }
+@keyframes fall { from { opacity: 0; transform: translateY(-9px); } }
 
 /* The tools, and the proof beside them */
 #tools { padding-top: clamp(72px, 7.4vw, 128px); align-items: start; }
@@ -188,11 +185,12 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 .list div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 0 16px; padding-block: 9px; border-top: 1px solid var(--line); }
 .list div:last-child { border-bottom: 1px solid var(--line); }
 .list dt { color: var(--grey); }
+.list dd { overflow-wrap: anywhere; }
 
 .logos { display: flex; gap: 12px; color: var(--grey); }
 .quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.wide, .six .wide { grid-column: 1 / -1; }
+.wide { grid-column: 1 / -1; }
 .screen, .phone { display: block; overflow: hidden; background: light-dark(#f0f0f0, #191919); }
 .phone { border-radius: 9% / 4.4%; }
 .caption { margin-top: 18px; }
@@ -228,7 +226,7 @@ figcaption p { max-width: 24em; min-height: 2.4em; font: var(--t3); font-stretch
 }
 #hint.on { opacity: 1; }
 
-dialog { width: min(100vw - 2 * var(--edge), (100svh - 96px) * 16 / 9); max-width: none; margin: auto; border: 0; background: none; color: #fff; }
+dialog { --ink: #fff; --page: #111; width: min(100vw - 2 * var(--edge), (100svh - 96px) * 16 / 9); max-width: none; margin: auto; border: 0; background: none; color: #fff; }
 dialog::backdrop { background: rgb(0 0 0 / 0.92); }
 dialog video { aspect-ratio: 16 / 9; background: #000; }
 dialog form { display: flex; justify-content: space-between; padding-top: 12px; font: var(--t5); }
@@ -253,12 +251,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
 }
 @media (max-width: 1000px) {
   .quarter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .six .third { grid-column: span 3; }
-  .six .third:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .half { grid-template-columns: minmax(0, 1fr); }
-  .six > .piece, .six > .third, .six > .third:last-child { grid-column: 1 / -1; }
   .list div, .jobs li { grid-template-columns: 8.2em minmax(0, 1fr); }
   .top nav { gap: 18px; }
   .top nav a:nth-child(1), .top nav a:nth-child(3) { display: none; }
@@ -270,6 +265,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; background:
   /* half the year is enough to see on a phone, and the squares stay big enough to read */
   .window { overflow: hidden; }
   .strip { width: 200%; margin-left: -100%; }
+  .fall g { animation-delay: calc(var(--x) * 11ms - 290ms); } /* the first weeks are out of sight, so don't wait for them */
   /* the project stays in sight above the tools while you try them */
   #tools { row-gap: 0; }
   .kit { display: contents; }

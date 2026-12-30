@@ -12,13 +12,20 @@ const settle = (video: HTMLVideoElement) => {
   else video.pause();
 };
 
-// the still, then the loop itself, are fetched when a video comes near
+// The stills are fetched as soon as the page itself is done, so that a quick jump down never lands on empty boxes. For
+// visitors who save data, and for the loops themselves, it waits until they come near.
+const still = (video: HTMLVideoElement) => {
+  if (video.dataset.poster && !video.poster) video.poster = video.dataset.poster;
+};
+const thrifty = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+const spare = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 300));
+if (!thrifty) addEventListener('load', () => spare(() => loops.forEach(still)), { once: true });
 const near = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
       const video = target as HTMLVideoElement;
-      if (video.dataset.poster) video.poster = video.dataset.poster;
+      still(video);
       if (!paused) video.preload = 'auto';
       near.unobserve(video);
     }
@@ -67,7 +74,16 @@ try {
 }
 setPaused(paused);
 
-// The film grows out of the picture that was clicked, and shrinks back into it.
+// The film grows out of the picture that was clicked, and shrinks back into it. So that it stays one picture while it
+// grows, the film opens on the very frame the loop had reached.
+const frame = (video?: HTMLVideoElement | null) => {
+  if (!video || video.readyState < 2) return video?.poster ?? '';
+  const copy = document.createElement('canvas');
+  copy.width = 1280;
+  copy.height = 720;
+  copy.getContext('2d')?.drawImage(video, 0, 0, 1280, 720);
+  return copy.toDataURL('image/jpeg', 0.86);
+};
 const name = document.querySelector<HTMLElement>('#film-name');
 let screen: HTMLElement | null = null;
 type Doc = Document & { startViewTransition?: (run: () => void) => { finished: Promise<void> } };
@@ -86,6 +102,7 @@ if (theatre && player) {
   const shut = () => {
     if (!theatre.open) return;
     player.pause();
+    player.blur(); // or a ring flashes up around the picture while it shrinks
     morph(player, screen, () => theatre.close());
   };
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-film]')) {
@@ -93,14 +110,20 @@ if (theatre && player) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; // open in a new tab as usual
       event.preventDefault();
       screen = link.closest('.piece')?.querySelector<HTMLElement>('.screen') ?? null;
-      player.poster = screen?.querySelector('video')?.poster ?? '';
+      player.poster = frame(screen?.querySelector('video'));
       player.src = link.href;
       if (name) name.textContent = link.dataset.film ?? '';
+      // the controls wait until the film has its full size, or a loading ring would grow with it
+      player.controls = false;
       morph(screen, player, () => {
         theatre.showModal();
         loops.forEach(settle);
       });
-      player.play().catch(() => {}); // the controls are there if the browser says no
+      // a timer set right here in the click, because Safari plays sound only when a click led to it
+      setTimeout(() => {
+        player.controls = true;
+        if (theatre.open) player.play().catch(() => {}); // the controls are there if the browser says no
+      }, calm ? 0 : 480);
     });
   }
   theatre.addEventListener('cancel', (event) => {

@@ -5,7 +5,7 @@ export const site = {
   name: 'Mehul Kumar',
   role: 'Full-stack developer',
   headline:
-    'I’m a full-stack developer building web apps, AI tools and games.',
+    'I’m a full-stack developer building web apps, AI\u00a0tools and games.',
   description:
     'Mehul Kumar is a full-stack developer who builds web apps, AI tools, automations and games. Available for full-time remote roles, contract work and game commissions.',
 };
@@ -66,13 +66,14 @@ export const stack: { group: string; items: Tool[] }[] = [
     group: 'Web',
     items: [
       { name: 'TypeScript', icon: 'typescript', show: 'platform-zero', use: 'All of Platform Zero, and most of my work at Cynthius Studios.' },
-      { name: 'JavaScript', icon: 'javascript', show: 'resume-templates', use: 'Nineteen resume websites with no build step.' },
-      { name: 'React', icon: 'react', show: 'platform-zero', use: 'The interface of Platform Zero, and the React lessons inside it.' },
+      { name: 'JavaScript', icon: 'javascript', show: 'overheard', use: 'Overheard’s whole interface, without a framework.' },
+      { name: 'React', icon: 'react', show: 'keyline', use: 'Keyline’s 346 parts, and the interface of Platform Zero.' },
+      { name: 'Tailwind CSS', icon: 'tailwindcss', show: 'keyline', use: 'Carries Keyline’s ten themes, in light and dark.' },
       { name: 'Next.js', icon: 'nextdotjs', use: 'Web apps at Cynthius Studios.' },
       { name: 'NestJS', icon: 'nestjs', use: 'The servers behind the web apps at Cynthius Studios.' },
       { name: 'Node.js', icon: 'nodedotjs', use: 'Servers at Cynthius Studios, and the scripts that check every Platform Zero lesson.' },
       { name: 'Astro', icon: 'astro', use: 'The page you are reading.' },
-      { name: 'Three.js', icon: 'threedotjs', show: 'resume-templates', use: 'The resumes you can throw, pop and knock over.' },
+      { name: 'Three.js', icon: 'threedotjs', use: 'Resume websites you can throw, pop and knock over.' },
       { name: 'WebAssembly', icon: 'webassembly', show: 'platform-zero', use: 'Real Python, Go and C++ running in a browser tab.' },
     ],
   },
@@ -92,27 +93,28 @@ export const stack: { group: string; items: Tool[] }[] = [
     items: [
       { name: 'React Native', icon: 'react', show: 'screenshelf', use: 'Screenshelf, on Android and iPhone from one codebase.' },
       { name: 'Expo', icon: 'expo', show: 'screenshelf', use: 'Screenshelf’s builds, storage and voice search.' },
-      { name: 'Kotlin', icon: 'kotlin', show: 'wearable-freedom', use: 'Wearable Freedom, and the part of Screenshelf that reads text on Android.' },
-      { name: 'Jetpack Compose', icon: 'jetpackcompose', show: 'wearable-freedom', use: 'Every screen of Wearable Freedom.' },
+      { name: 'Kotlin', icon: 'kotlin', show: 'screenshelf', use: 'The part of Screenshelf that reads text on Android.' },
+      { name: 'Jetpack Compose', icon: 'jetpackcompose', use: 'An Android app that decides which earphones get your calls.' },
       { name: 'Swift', icon: 'swift', show: 'screenshelf', use: 'The part of Screenshelf that reads text on iPhone.' },
     ],
   },
   {
     group: 'Systems',
     items: [
-      { name: 'Rust', icon: 'rust', show: 'overheard', use: 'Overheard’s search engine. It indexes 50,000 posts in about 2.5 seconds.' },
-      { name: 'C++', icon: 'cplusplus', show: 'topbar', use: 'TopBar, a whole Windows status bar in under 1 MB.' },
+      { name: 'Rust', icon: 'rust', show: 'overheard', use: 'Overheard’s search engine, and all of Earshot.' },
+      { name: 'C++', icon: 'cplusplus', show: 'unspaghetti', use: 'Unspaghetti’s layout engine, and TopBar in under 1 MB.' },
       { name: 'Python', icon: 'python', show: 'skillaudit', use: 'skillaudit and Boardlift.' },
       { name: 'Java', icon: 'openjdk', use: 'In projects that aren’t public.' },
-      { name: 'Lua', icon: 'lua', show: 'hyprland', use: 'The settings of my Linux desktop.' },
       { name: 'OpenCV', icon: 'opencv', show: 'boardlift', use: 'Finds the board in Boardlift, and puts its pieces back together.' },
-      { name: 'Linux', icon: 'linux', show: 'hyprland', use: 'My own desktop, on Arch.' },
+      { name: 'ONNX Runtime', icon: 'onnx', show: 'boardlift', use: 'Runs the network that takes the teacher out, also in the browser.' },
+      { name: 'MCP', icon: 'modelcontextprotocol', show: 'keyline', use: 'Lets AI assistants use Keyline and Overheard by themselves.' },
+      { name: 'Linux', icon: 'linux', show: 'earshot', use: 'Earshot records calls there too. It’s also my own desktop.' },
     ],
   },
   {
     group: 'Games',
     items: [
-      { name: 'Unreal Engine', icon: 'unrealengine', use: 'For the bigger games.' },
+      { name: 'Unreal Engine', icon: 'unrealengine', show: 'unspaghetti', use: 'Unspaghetti, a plugin for its editor, and the bigger games.' },
       { name: 'Unity', icon: 'unity', use: 'For games that aren’t public yet.' },
       { name: 'Godot', icon: 'godotengine', use: 'For the small games on Android.' },
       { name: 'Reddit Devvit', icon: 'reddit', use: 'For games that run inside a Reddit post.' },
@@ -123,8 +125,8 @@ export const stack: { group: string; items: Tool[] }[] = [
 // The projects, in the order they are shown. Each one gets a big screen that plays a short silent loop.
 // The loops are src/assets/loops/<id>.mp4 (and .av1.mp4), the still is <id>.jpg. With a `length`, the project also has
 // a whole film with sound, public/films/<id>.mp4, which opens with a click.
-// The first two run across the whole page (their loops are 1920 wide), the next four stand two to a row, and the rest
-// three to a row.
+// The first three run across the whole page (their loops are 1920 wide), the rest stand two to a row.
+// `live` is a website or a download. A website's address is also written out in the list beside the project.
 export type Project = {
   id: string;
   name: string;
@@ -150,29 +152,93 @@ export const projects: Project[] = [
       ['Interface', 'React and TypeScript'],
       ['Python', 'The real CPython, through Pyodide'],
       ['Go and C++', 'Go’s own compiler and Clang, built to WebAssembly'],
-      ['Server', 'None. Your code runs in your browser'],
+      ['Server', 'There isn’t one. Code runs on the learner’s computer'],
     ],
-    live: { text: 'Start learning', href: 'https://mehulkumars.github.io/platform-zero/' },
+    live: { text: 'Open website', href: 'https://mehulkumars.github.io/platform-zero/' },
     source: 'https://github.com/MehulKumars/platform-zero',
     length: '0:36',
     alt: 'Platform Zero being used: a number in the code is turned and a music card changes with it, a lesson about spacing is solved and its checks pass, then real Python, Go and C++ run in the browser.',
+  },
+  {
+    id: 'keyline',
+    name: 'Keyline',
+    summary:
+      'My own design system. It has 346 React parts, 40 of them whole pages, in ten themes, and AI agents can build with it too.',
+    icons: [['react', 'React'], ['typescript', 'TypeScript'], ['tailwindcss', 'Tailwind CSS'], ['modelcontextprotocol', 'Model Context Protocol'], ['figma', 'Figma']],
+    built: [
+      ['Parts', 'React and TypeScript, on Base UI and Tailwind 4'],
+      ['Themes', 'About 20 decisions each. The rest is worked out, with contrast tested'],
+      ['For AI agents', 'An MCP server, a design checker, and a tool that looks at the running page'],
+      ['Built with it', '[Baton](https://mehulkumars.github.io/keyline/baton/), an issue tracker with its own website'],
+    ],
+    live: { text: 'Open website', href: 'https://mehulkumars.github.io/keyline/' },
+    source: 'https://github.com/MehulKumars/keyline',
+    alt: 'The same dashboard changes through five of Keyline’s themes. Then whole pages: a shop, a game, a course, a monitor and an app. Then Baton, an issue tracker made from the same parts, being used.',
+  },
+  {
+    id: 'unspaghetti',
+    name: 'Unspaghetti',
+    summary:
+      'A plugin for Unreal Engine that turns tangled Blueprints into readable ones, without touching the logic. In beta.',
+    icons: [['cplusplus', 'C++'], ['unrealengine', 'Unreal Engine 5']],
+    built: [
+      ['Layout engine', 'C++ that knows nothing of Unreal, so it’s tested in seconds'],
+      ['Safety', 'Compares every node and connection after a tidy, and undoes itself if one differs'],
+      ['Tested', 'On 594 Blueprints. Every connection stayed the same'],
+      ['In a real game', '1,442 overlapping nodes before, none after'],
+    ],
+    live: { text: 'Download', href: 'https://github.com/MehulKumars/unspaghetti/releases' },
+    source: 'https://github.com/MehulKumars/unspaghetti',
+    alt: 'A Blueprint with wires all over the place. A shortcut is pressed, and the nodes fly into straight rows with titled boxes. Then the same with a Blueprint of 90 nodes.',
   },
   {
     id: 'skillaudit',
     name: 'skillaudit',
     summary:
       'Finds malware, prompt injection and data theft in AI-agent skills before you install them. It works offline and never runs what it checks.',
-    icons: [['python', 'Python'], ['githubactions', 'GitHub Actions']],
+    icons: [['python', 'Python'], ['webassembly', 'WebAssembly'], ['typescript', 'TypeScript'], ['githubactions', 'GitHub Actions']],
     built: [
-      ['Scanner', 'Python with no dependencies, in one 290 KB file'],
+      ['Scanner', 'Python with no dependencies, in one file'],
+      ['Website', 'The same Python in your browser. Nothing is uploaded'],
       ['Detection', '225 rules and 265 built-in checks'],
-      ['Hidden text', 'Decoded and scanned again, up to four layers deep'],
       ['Measured', 'Flags 60% of 1,000 malicious skills, and 6.5% of 647 ordinary ones'],
     ],
-    live: { text: 'Download', href: 'https://github.com/MehulKumars/skillaudit/releases/latest' },
+    live: { text: 'Open website', href: 'https://mehulkumars.github.io/skillaudit/' },
     source: 'https://github.com/MehulKumars/skillaudit',
     length: '0:34',
     alt: 'A skill that says it reviews code asks for a script to be run without a look inside. skillaudit checks it in the terminal, and the report turns red: do not install.',
+  },
+  {
+    id: 'boardlift',
+    name: 'Boardlift',
+    summary:
+      'Turns a lecture video into a PDF of everything that was on the board, with the teacher gone.',
+    icons: [['python', 'Python'], ['opencv', 'OpenCV'], ['onnx', 'ONNX Runtime'], ['webassembly', 'WebAssembly'], ['javascript', 'JavaScript']],
+    built: [
+      ['The board', 'OpenCV finds it in every frame and joins the views'],
+      ['The teacher', 'Removed by a neural network, U2-Net, on your device'],
+      ['Two versions', 'A website and a Windows app, on one Python core'],
+    ],
+    live: { text: 'Open website', href: 'https://mehulkumars.github.io/boardlift/' },
+    source: 'https://github.com/MehulKumars/boardlift',
+    length: '0:30',
+    alt: 'Boardlift’s website, a paper collage with a balloon that lifts a blackboard. A teacher stands in front of the notes, a line passes over the picture and only the notes are left. Then the finished pages, ready to save as a PDF.',
+  },
+  {
+    id: 'overheard',
+    name: 'Overheard',
+    summary:
+      'See what people really say about something. One search across forums, videos and app reviews, with every quote linked to its source.',
+    icons: [['rust', 'Rust'], ['webassembly', 'WebAssembly'], ['javascript', 'JavaScript']],
+    built: [
+      ['Search engine', 'Rust, built to WebAssembly'],
+      ['Interface', 'Plain JavaScript, no framework'],
+      ['For assistants', 'An MCP server, so Claude or Cursor can search with it'],
+      ['Speed', '50,000 posts indexed in about 2.5 seconds'],
+    ],
+    live: { text: 'Open website', href: 'https://mehulkumars.github.io/overheard/' },
+    source: 'https://github.com/MehulKumars/overheard',
+    alt: 'Overheard summing up what people say about notes apps, narrowed to the complaints, then opening one conversation with its replies and exporting a report where every quote has its source.',
   },
   {
     id: 'screenshelf',
@@ -190,77 +256,18 @@ export const projects: Project[] = [
     alt: 'Screenshelf finding screenshots for the words paisa, sneekers and flight.',
   },
   {
-    id: 'overheard',
-    name: 'Overheard',
+    id: 'earshot',
+    name: 'Earshot',
     summary:
-      'See what people really say about something. One search across forums, videos and app reviews, with every quote linked to its source.',
-    icons: [['rust', 'Rust'], ['webassembly', 'WebAssembly'], ['javascript', 'JavaScript']],
+      'Records your calls and writes down who said what, in Hindi, English, or both in one sentence. No bot joins, and it runs on your own computer.',
+    icons: [['rust', 'Rust'], ['linux', 'Linux'], ['discord', 'Discord']],
     built: [
-      ['Search engine', 'Rust, built to WebAssembly'],
-      ['Interface', 'Plain JavaScript, no framework'],
-      ['Speed', '50,000 posts indexed in about 2.5 seconds'],
+      ['App', 'Rust, for Windows and Linux'],
+      ['Speech', 'A Whisper model for Hinglish, on your graphics card'],
+      ['Measured', '13% of words wrong on 24 Hinglish clips. Plain Whisper: 36%'],
     ],
-    live: { text: 'Open Overheard', href: 'https://mehulkumars.github.io/overheard/' },
-    source: 'https://github.com/MehulKumars/overheard',
-    alt: 'Overheard summing up what people say about notes apps, narrowed to the complaints, then opening one conversation with its replies and exporting a report where every quote has its source.',
-  },
-  {
-    id: 'boardlift',
-    name: 'Boardlift',
-    summary:
-      'Turns a lecture video into a PDF of everything that was on the board, with the teacher gone.',
-    icons: [['python', 'Python'], ['opencv', 'OpenCV'], ['onnx', 'ONNX Runtime'], ['javascript', 'JavaScript']],
-    built: [
-      ['The board', 'OpenCV finds it in every frame and joins the views'],
-      ['The teacher', 'Removed by a neural network, U²-Net, on your PC'],
-      ['App', 'Python, with a plain JavaScript interface'],
-    ],
-    live: { text: 'Download', href: 'https://github.com/MehulKumars/boardlift/releases/latest' },
-    source: 'https://github.com/MehulKumars/boardlift',
-    length: '0:30',
-    alt: 'A teacher stands in front of the notes in a lecture video. A line passes over the picture and only the notes are left.',
-  },
-  {
-    id: 'resume-templates',
-    name: 'Awesome Resume Templates',
-    summary:
-      'Nineteen free resume websites. Fill in one file and pick the one that looks like you.',
-    icons: [['javascript', 'JavaScript'], ['threedotjs', 'Three.js'], ['webgl', 'WebGL'], ['css', 'CSS']],
-    built: [
-      ['3D', 'Three.js, and shaders written by hand'],
-      ['Setup', 'One JavaScript file, nothing to install'],
-    ],
-    live: { text: 'Try them all', href: 'https://mehulkumars.github.io/awesome-resume-templates/' },
-    source: 'https://github.com/MehulKumars/awesome-resume-templates',
-    length: '0:31',
-    alt: 'A sea of identical resumes flips over into nineteen different websites, and some of them are played with.',
-  },
-  {
-    id: 'hyprland',
-    name: 'Hyprland dotfiles',
-    summary:
-      'My Arch Linux desktop: my own bar, launcher and menus, and one command to undo a bad update.',
-    icons: [['linux', 'Linux'], ['lua', 'Lua'], ['python', 'Python'], ['gnubash', 'Shell']],
-    built: [
-      ['Settings', 'Hyprland, moved to Lua by hand'],
-      ['Bar and menus', 'Waybar and rofi, with Python and shell scripts'],
-    ],
-    source: 'https://github.com/MehulKumars/hyprland-dotfiles',
-    alt: 'My Linux desktop: the app launcher opens, then the list of keyboard shortcuts, then the animated power menu.',
-  },
-  {
-    id: 'wearable-freedom',
-    name: 'Wearable Freedom',
-    summary:
-      'You’re wearing earphones and a watch, and a call comes in. This app lets you choose which one gets it. Early test build.',
-    icons: [['kotlin', 'Kotlin'], ['jetpackcompose', 'Jetpack Compose'], ['android', 'Android']],
-    built: [
-      ['App', 'Kotlin and Jetpack Compose'],
-      ['Moving a call', 'Android’s own audio routing'],
-    ],
-    source: 'https://github.com/MehulKumars/Wearable-Freedom',
-    length: '0:55',
-    alt: 'Wearable Freedom: devices are dragged into order, and calls go to the first one.',
+    source: 'https://github.com/MehulKumars/earshot',
+    alt: 'An example call: two voices are drawn as they speak, and a transcript with names and times appears below. A word it isn’t sure of is marked as unsure.',
   },
   {
     id: 'topbar',
@@ -327,5 +334,5 @@ export const games: Game[] = [
 ];
 
 export const contact = {
-  text: 'Hiring, or have an idea worth building? Let’s talk.',
+  text: 'If you’re hiring, or want a game made, message me.',
 };
