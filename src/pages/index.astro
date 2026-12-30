@@ -174,7 +174,9 @@ const write = links.email ? `mailto:${links.email}` : links.linkedin;
     ([entry], watch) => {
       if (!entry.isIntersecting) return;
       watch.disconnect();
-      import('../scripts/birds').catch(() => end.classList.add('still'));
+      // getting them ready takes a moment, so it waits for one in which nothing else moves
+      const spare = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 60));
+      spare(() => import('../scripts/birds').catch(() => end.classList.add('still')), { timeout: 900 });
     },
     { rootMargin: '120% 0px' },
   ).observe(end);
