@@ -3,6 +3,7 @@
 // screen and plays only while it is on it. The still stands in until then, and stays for visitors who prefer less motion.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import stillAt from '../assets/loops/stills.json';
 
 interface Props {
   id: string;
@@ -16,6 +17,8 @@ const still = stills[`../assets/loops/${id}.jpg`]?.default;
 const small = files[`../assets/loops/${id}.av1.mp4`];
 const plain = files[`../assets/loops/${id}.mp4`];
 if (!plain || !still) throw new Error(`Missing loop or still for "${id}" in src/assets/loops`);
+// it starts at the moment the still shows, so that the picture begins to move instead of jumping to another one
+const from = `#t=${stillAt[id as keyof typeof stillAt]}`;
 const poster = await getImage({ src: still, format: 'webp', width: still.width, quality: 80 });
 ---
 
@@ -32,7 +35,7 @@ const poster = await getImage({ src: still, format: 'webp', width: still.width, 
   preload="none"
   aria-label={alt}
 >
-  {small && <source src={small} type={'video/mp4; codecs="av01.0.08M.10"'} />}
-  <source src={plain} type="video/mp4" />
+  {small && <source src={small + from} type={'video/mp4; codecs="av01.0.08M.10"'} />}
+  <source src={plain + from} type="video/mp4" />
 </video>
 <noscript><img src={poster.src} alt={alt} width={still.width} height={still.height} loading="lazy" /></noscript>
