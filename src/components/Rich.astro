@@ -1,9 +1,11 @@
 ---
 // "[words](https://address)" in the data becomes a link.
+import { typeset } from '../lib/typeset';
+
 interface Props {
   text: string;
 }
-const parts = Astro.props.text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
+const parts = typeset(Astro.props.text).split(/(\[[^\]]+\]\([^)]+\))/g).map((part) => {
   const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
   return link ? { text: link[1], href: link[2] } : { text: part, href: '' };
 });
