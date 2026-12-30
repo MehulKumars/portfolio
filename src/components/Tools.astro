@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import Logo from './Logo.astro';
 import Sign from './Sign.astro';
 import { stack, projects } from '../data/site';
+import stillAt from '../assets/loops/stills.json';
 
 const all = stack.flatMap((set) => set.items);
 const first = all.find((tool) => tool.name === 'Rust') ?? all[0];
@@ -21,7 +22,7 @@ const shows = await Promise.all(
       id,
       alt: project.alt,
       still: await getImage({ src, format: 'webp', width: 1280, quality: 72 }),
-      loop: loops[`../assets/loops/${id}.small.mp4`] ?? loops[`../assets/loops/${id}.mp4`],
+      loop: `${loops[`../assets/loops/${id}.small.mp4`] ?? loops[`../assets/loops/${id}.mp4`]}#t=${stillAt[id as keyof typeof stillAt]}`,
     };
   }),
 );
